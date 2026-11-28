@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Botcord</title>
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <!-- Tela de login -->
+  <section id="login" class="login hidden">
+    <div class="login-card">
+      <div class="login-logo" id="login-logo"></div>
+      <h1>Bem-vindo de volta!</h1>
+      <p>Entre com o token do seu bot. Use somente o token criado no Developer Portal.</p>
+      <label class="field-label" for="token-input">Token do bot</label>
+      <input id="token-input" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui">
+      <label class="check"><input type="checkbox" id="remember" checked><span>Lembrar neste computador</span></label>
+      <button id="connect-btn" class="btn-primary" type="button">Entrar</button>
+      <div id="login-status" class="login-status"></div>
+    </div>
+  </section>
+
+  <!-- Aplicativo principal -->
+  <div id="app" class="app hidden">
+    <nav class="guilds" id="guilds">
+      <button class="guild home" id="home-btn" type="button" title="Mensagens diretas"></button>
+      <div class="guild-sep"></div>
+      <div id="guild-list" class="guild-list"></div>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+      <header class="sidebar-header" id="sidebar-header">
+        <span id="sidebar-title">Servidor</span>
+        <span id="sidebar-chevron"></span>
+      </header>
+      <div class="dm-search hidden" id="dm-search">
+        <input id="dm-input" type="text" placeholder="Encontrar ou iniciar uma conversa" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+      <div class="voice-panel hidden" id="voice-panel">
+        <div class="voice-text">
+          <div class="voice-title" id="voice-title">Voz conectada</div>
+          <div class="voice-sub" id="voice-sub"></div>
+        </div>
+        <button class="voice-leave" id="voice-leave" type="button" title="Desconectar"></button>
+      </div>
+      <div class="user-panel">
+        <button class="user-id" id="me-card" type="button" title="Perfil do bot">
+          <div class="avatar" id="me-avatar"></div>
+          <div class="user-meta">
+            <div class="user-name" id="me-name">Bot</div>
+            <div class="user-sub" id="me-sub">Desconectado</div>
+          </div>
+        </button>
+        <button class="icon-btn" id="mute-btn" type="button" title="Desativar microfone"></button>
+        <button class="icon-btn" id="deafen-btn" type="button" title="Silenciar saída de áudio"></button>
+        <button class="icon-btn" id="settings-btn" type="button" title="Configurações de voz"></button>
+      </div>
+    </aside>
+
+    <main class="chat" id="chat">
+      <header class="chat-header" id="chat-header">
+        <div class="title" id="chat-title"><span>Selecione um canal</span></div>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="members-btn" type="button" title="Mostrar lista de membros"></button>
+        <div class="search">
+          <span id="search-icon"></span>
+          <input id="search-input" type="text" placeholder="Pesquisar" autocomplete="off" spellcheck="false">
+        </div>
+      </header>
+      <div class="notice hidden" id="notice"></div>
+      <div class="messages-wrap">
+        <div class="messages" id="messages"></div>
+      </div>
+      <form class="composer" id="composer">
+        <div class="composer-box">
+          <button class="plus" id="attach-btn" type="button" title="Enviar arquivo"></button>
+          <textarea id="composer-input" rows="1" placeholder="Selecione um canal" disabled></textarea>
+          <div class="composer-actions" aria-label="Mídia e emojis">
+            <button class="media-btn gif-btn" id="gif-btn" type="button" title="Escolher GIF" disabled>GIF</button>
+            <button class="media-btn" id="sticker-btn" type="button" title="Escolher figurinha" disabled></button>
+            <button class="media-btn" id="emoji-btn" type="button" title="Escolher emoji" disabled></button>
+          </div>
+        </div>
+      </form>
+    </main>
+
+    <aside class="members hidden" id="members"></aside>
+  </div>
+
+  <!-- Cartão de perfil -->
+  <div class="popout-layer hidden" id="popout-layer">
+    <div class="popout" id="popout"></div>
+  </div>
+
+  <!-- Configurações de voz -->
+  <div class="modal-overlay hidden" id="settings-layer">
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <button class="close" id="settings-close" type="button" title="Fechar (Esc)"></button>
+      <h2 id="settings-title">Configurações de voz</h2>
+      <div class="group-label">Microfone (entrada)</div>
+      <div id="input-list"></div>
+      <div class="group-label">Saída de áudio</div>
+      <div id="output-list"></div>
+      <div class="audio-option">
+        <label for="echo-cancellation-toggle"><input id="echo-cancellation-toggle" type="checkbox" checked> <span>Cancelamento de eco (AEC3)</span></label>
+        <div class="audio-option-note">Usa o áudio reproduzido como referência para reduzir o retorno dos alto-falantes no microfone. Fones de ouvido continuam sendo a melhor prevenção.</div>
+      </div>
+      <div class="audio-option">
+        <label for="noise-suppression-toggle"><input id="noise-suppression-toggle" type="checkbox" checked> <span>Supressão de ruído (WebRTC NS)</span></label>
+        <div class="audio-option-note">Reduz ruído de fundo com o supressor WebRTC integrado ao pipeline de voz.</div>
+      </div>
+      <div class="audio-option">
+        <label for="auto-gain-toggle"><input id="auto-gain-toggle" type="checkbox" checked> <span>Controle automático de ganho (AGC2)</span></label>
+        <div class="audio-option-note">Equilibra o volume da voz e aplica um limitador interno para evitar picos.</div>
+      </div>
+      <div class="audio-option">
+        <label for="dynamic-compression-toggle"><input id="dynamic-compression-toggle" type="checkbox" checked> <span>Compressão dinâmica suave</span></label>
+        <div class="audio-option-note">Aproxima falas baixas e altas e limita picos após o processamento WebRTC.</div>
+      </div>
+      <div class="audio-option audio-delay-option">
+        <label for="echo-delay-slider">Atraso estimado do eco <strong id="echo-delay-value">60 ms</strong></label>
+        <input id="echo-delay-slider" type="range" min="0" max="250" step="10" value="60">
+        <div class="audio-option-note">Ajuste se ainda houver eco ou se o cancelamento cortar o início da fala. O valor é aplicado na próxima conexão de voz.</div>
+      </div>
+      <div class="modal-foot">As escolhas são salvas neste computador e nunca incluem o token. Os filtros entram em vigor na próxima conexão de voz.</div>
+    </div>
+  </div>
+
+  <!-- Configurações do servidor: só as áreas que o bot pode administrar -->
+  <div class="gs-layer hidden" id="guild-settings-layer">
+    <div class="gs-modal" role="dialog" aria-modal="true" aria-label="Configurações do servidor">
+      <nav class="gs-nav" id="gs-nav"></nav>
+      <section class="gs-main">
+        <button class="gs-close" id="gs-close" type="button" title="Fechar (Esc)"></button>
+        <div id="gs-content"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Seletores de GIF, figurinhas e emojis -->
+  <div class="media-layer hidden" id="media-layer">
+    <section class="media-modal" role="dialog" aria-modal="true" aria-labelledby="media-title">
+      <header class="media-head">
+        <div>
+          <h2 id="media-title">Mídia</h2>
+          <div class="media-subtitle" id="media-subtitle"></div>
+        </div>
+        <button class="media-close" id="media-close" type="button" title="Fechar (Esc)"></button>
+      </header>
+      <div class="media-toolbar" id="media-toolbar"></div>
+      <div class="media-info" id="media-info"></div>
+      <div class="media-grid" id="media-grid"></div>
+      <footer class="media-foot" id="media-foot"></footer>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>/*__JS__*/</script>
+</body>
+</html>
