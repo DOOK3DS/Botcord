@@ -1,0 +1,6 @@
+[package]
+name = "uricheck"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
