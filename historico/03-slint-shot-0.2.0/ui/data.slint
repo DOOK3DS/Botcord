@@ -1,0 +1,78 @@
+﻿// Estruturas de dados trocadas entre o Rust e a interface.
+// status: 0 = online, 1 = ausente, 2 = não perturbe, 3 = offline.
+
+export struct GuildRow {
+    id: string,
+    name: string,
+    initials: string,
+    icon: image,
+    selected: bool,
+}
+
+export struct AttachmentRow {
+    filename: string,
+    url: string,
+    preview: image,
+    is-image: bool,
+}
+
+export struct MessageRow {
+    id: string,
+    author-name: string,
+    author-initials: string,
+    author-avatar: image,
+    is-bot: bool,
+    time: string,
+    content: string,
+    attachments: [AttachmentRow],
+}
+
+export struct ChannelRow {
+    id: string,
+    name: string,
+    // 0 = texto, 1 = voz, 2 = categoria
+    kind: int,
+    selected: bool,
+}
+
+export struct VoiceMemberRow {
+    channel-id: string,
+    user-id: string,
+    name: string,
+    initials: string,
+    avatar: image,
+}
+
+export struct MemberRow {
+    user-id: string,
+    name: string,
+    initials: string,
+    avatar: image,
+    status: int,
+    color: color,
+}
+
+export struct MemberGroupRow {
+    title: string,
+    rows: [MemberRow],
+}
+
+export struct DmRow {
+    id: string,
+    name: string,
+    initials: string,
+    avatar: image,
+    unread: string,
+    is-group: bool,
+}
+
+export struct ProfileData {
+    user-id: string,
+    name: string,
+    username: string,
+    initials: string,
+    avatar: image,
+    banner: image,
+    status: int,
+    is-bot: bool,
+}
