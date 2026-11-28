@@ -1,0 +1,51 @@
+// Tokens de design do Botcord, seguindo o OpenCord como referência visual.
+export global Style {
+    // Superfícies em camadas
+    out property <color> rail: #111317;
+    out property <color> sidebar: #1b1d22;
+    out property <color> chat: #24262c;
+    out property <color> elevated: #2e3138;
+    out property <color> interactive: #3a3d45;
+    out property <color> interactive-hover: #44474f;
+    out property <color> border: #383b42;
+
+    // Texto
+    out property <color> text: #eef0f3;
+    out property <color> text-2: #b0b5bf;
+    out property <color> muted: #969ca7;
+
+    // Destaques
+    out property <color> brand: #4d56fd;
+    out property <color> brand-hover: #3f48e8;
+    out property <color> link: #6cc7ff;
+    out property <color> success: #3fb27f;
+    out property <color> warning: #e8a33d;
+    out property <color> danger: #d93b40;
+
+    // Avatares sem foto
+    out property <color> avatar-fallback: #4d56fd;
+
+    // Cantos
+    out property <length> radius-sm: 4px;
+    out property <length> radius: 8px;
+    out property <length> radius-lg: 12px;
+
+    // Larguras fixas do shell
+    out property <length> rail-width: 72px;
+    out property <length> sidebar-width: 260px;
+    out property <length> members-width: 240px;
+
+    public pure function status-color(status: int) -> color {
+        if (status == 0) { return self.success; }
+        if (status == 1) { return self.warning; }
+        if (status == 2) { return #e5484d; }
+        return #7d838e;
+    }
+
+    public pure function status-label(status: int) -> string {
+        if (status == 0) { return "Online"; }
+        if (status == 1) { return "Ausente"; }
+        if (status == 2) { return "Não perturbe"; }
+        return "Offline";
+    }
+}
