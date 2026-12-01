@@ -1,72 +1,112 @@
-# Botcord
+# 🤖 Botcord — o Discord do seu robô
 
-Cliente de Discord para **bots próprios**: você entra com o token de um bot criado no Developer Portal e usa o
-bot como se fosse uma conta, com servidores, canais, mensagens, mensagens privadas, membros e chamadas de voz.
+**Botcord** é um programa para Windows que deixa você **usar o Discord com um robô (bot)**:
+ver os servidores, conversar nos canais, ver quem está online e entrar na chamada de voz, tudo em uma tela que parece o Discord. 🎉
 
-> Use somente tokens de bots oficiais criados no Developer Portal do Discord. O app não aceita nem foi feito para
-> contas de usuário.
+> ⚠️ **Só use o token de um bot criado no Portal de Desenvolvedores do Discord.** Nunca use o token da sua conta pessoal.
 
-## Versões
+---
 
-| Versão | Pasta | Estado |
+## 👀 Veja a evolução do design
+
+Cada tela abaixo é um momento da história do projeto. ➡️ **Da esquerda para a direita, o tempo passa.**
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/imagens/02-slint-inicial.png" width="100%" alt="Primeiro protótipo, em Slint"/><br/>
+      <b>1️⃣ Primeiro protótipo</b><br/>Slint — o começo 🌱
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
+      <b>2️⃣ Design aprovado</b><br/>WebView — cara de Discord 💜
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/imagens/04-gpui-redesenho.png" width="100%" alt="Tentativa de redesenho, em GPUI"/><br/>
+      <b>3️⃣ Tentativa em GPUI</b><br/>Descontinuada 🧪
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/imagens/05-gpui-perfil.png" width="100%" alt="Perfil do bot, em GPUI"/><br/>
+      <b>4️⃣ Perfil do bot</b><br/>Foto e banner 🖼️
+    </td>
+  </tr>
+</table>
+
+💡 **Versão atual:** a **2️⃣ (WebView)**. As outras ficaram guardadas para quem quiser estudar.
+
+---
+
+## 🧭 Qual versão usar?
+
+| | Pasta | Situação |
 |---|---|---|
-| **Atual — WebView** | [`versao-atual-webview/`](versao-atual-webview/) | Recebe atualizações |
-| Descontinuada — GPUI | [`versao-descontinuada-gpui/`](versao-descontinuada-gpui/) | Só para estudo e correções de design |
-| Etapas antigas | [`historico/`](historico/) | Protótipos iniciais (Slint e WebView) |
+| ✅ **Use esta** | [`versao-atual-webview/`](versao-atual-webview/) | Recebe atualizações |
+| 🗃️ Só para estudar | [`versao-descontinuada-gpui/`](versao-descontinuada-gpui/) | Não recebe mais atualizações |
+| 📚 Histórico | [`historico/`](historico/) | Os primeiros protótipos |
 
-A versão atual usa uma janela nativa do Windows (WebView2) com a interface em HTML, CSS e JavaScript, e um
-núcleo em Rust para conexão com o Discord, áudio e voz.
+---
 
-## Evolução do design
+## 🛠️ Como instalar (passo a passo)
 
-Cada imagem mostra um momento da trajetória do projeto.
+> 🧑‍🤝‍🧑 **Na primeira vez, peça ajuda a alguém de confiança.** Depois, fica fácil!
 
-### Entrada no app — WebView (atual)
-![Tela de entrada do Botcord na versão WebView](docs/imagens/01-webview-entrada.png)
+**1. Crie o seu robô** 🤖
+- Entre no [Portal de Desenvolvedores do Discord](https://discord.com/developers/applications).
+- Clique em **New Application** e depois em **Bot**.
+- Clique em **Reset Token** e **copie o código** que aparecer. Guarde-o em um lugar seguro. 🔑
 
-### Protótipo inicial — Slint
-![Protótipo inicial em Slint](docs/imagens/02-slint-inicial.png)
+**2. Baixe o programa** 📥
+- Clique no botão verde **Code** deste repositório e depois em **Download ZIP**.
+- Abra o arquivo ZIP e **extraia tudo** para uma pasta, por exemplo a Área de Trabalho.
 
-### Design aprovado — WebView
-![Design aprovado no WebView](docs/imagens/03-webview-design-aprovado.png)
+**3. Prepare o computador** ⚙️
+- Entre na pasta `versao-atual-webview`.
+- Dê **dois cliques** em `INSTALAR-E-COMPILAR.bat`. 🖱️
+- Se o Windows perguntar **"Deseja permitir alterações?"**, clique em **Sim**.
+- Espere terminar. Pode demorar bastante na primeira vez. ☕
 
-### Tentativa com GPUI — redesenho
-![Redesenho em GPUI](docs/imagens/04-gpui-redesenho.png)
+**4. Entre no seu robô** 🚪
+- Abra o programa.
+- Cole o código do robô no campo **"Token do bot"**.
+- Clique em **Entrar**. 🎉
 
-### Perfil do bot — GPUI
-![Perfil do bot em GPUI, com troca de foto e banner](docs/imagens/05-gpui-perfil.png)
+---
 
-## O que o app faz
+## 🎮 O que dá para fazer
 
-- Entrada com token de bot. O token fica no Gerenciador de Credenciais do Windows, nunca em arquivos de configuração.
-- Lista de servidores, categorias e canais de texto e de voz.
-- Mensagens com anexos, respostas, embeds e figurinhas.
-- Mensagens privadas.
-- Lista de membros agrupada por cargo, com status.
-- Chamadas de voz pelo próprio bot, com opções de microfone, saída de áudio e supressão de ruído.
-- Perfil do bot: troca de foto, banner e nome.
-- Painel de administração para servidores em que o bot tem permissão.
+| Ícone | O que é |
+|---|---|
+| 🏠 | Lista de **servidores** (a barra da esquerda) |
+| #️⃣ | **Canais** de texto e 🔊 canais de voz |
+| 💬 | **Conversar** e ver as mensagens |
+| 👥 | Ver os **membros**, quem está online e quem não está |
+| 🎙️ | Entrar na **chamada de voz** |
+| 📨 | **Mensagens privadas** |
+| 🖼️ | Trocar a **foto** e o **banner** do robô |
+| ⚙️ | **Configurações** |
 
-## Estrutura do repositório
+---
+
+## 🔒 Segurança (para ficar tranquilo)
+
+- 🔐 O código do robô fica guardado no **Gerenciador de Credenciais do Windows**, e não em arquivos comuns.
+- 🙈 O código **nunca** aparece em registros (logs) nem na tela depois de entrar.
+- 🚫 Nenhum código de robô está neste repositório.
+
+---
+
+## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        versão em desenvolvimento (WebView)
-versao-descontinuada-gpui/   etapas 06 a 12, com interface GPUI
-historico/                   etapas 01 a 05 (protótipos iniciais)
-docs/imagens/                imagens desta página
-relatorios/                  handoffs e relatórios de situação
-tooling/                     scripts de captura de tela e sondas de teste
-capturas/                    telas de referência
+versao-atual-webview/        ✅ versão em desenvolvimento (WebView)
+versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
+historico/                   📚 etapas 01 a 05 (protótipos)
+docs/imagens/                🖼️ imagens desta página
+relatorios/                  📝 relatórios e handoffs
+tooling/                     🧰 scripts de captura de tela
+capturas/                    📸 telas de referência
 ```
 
-## Como compilar (Windows)
-
-1. Instale o Rust (rustup) e o Visual Studio Build Tools com a carga de trabalho C++.
-2. Entre em `versao-atual-webview/` e rode `INSTALAR-E-COMPILAR.bat`, ou use `cargo build --release`.
-3. Abra o executável gerado e cole o token do seu bot.
-
-## Segurança
-
-- O token nunca vai para logs nem para o arquivo `voz.log`.
-- Nenhum token de bot está presente neste repositório.
-- Arquivos de build (`target/`), logs de compilação, executáveis e arquivos `.zip` não são versionados.
+Não são versionados: `target/`, logs de compilação, executáveis e arquivos `.zip`.
