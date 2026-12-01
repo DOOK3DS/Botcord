@@ -7,9 +7,59 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 ---
 
-## 👀 Veja a evolução do design
+## ⭐ A versão de agora — 0.3.8 (WebView)
 
-Cada tela abaixo é um momento da história do projeto. ➡️ **Da esquerda para a direita, o tempo passa.**
+**É nesta que a gente mexe todo dia.** Se você vai usar, testar ou acompanhar o projeto, comece por aqui:
+
+### 👉 [`versao-atual-webview/`](versao-atual-webview/)
+
+| | |
+|---|---|
+| **Versão** | 0.3.8 |
+| **Como a tela é feita** | HTML + CSS + JavaScript dentro de um WebView (WebView2 no Windows) |
+| **Motor** | Rust — sem Electron |
+| **Situação** | ✅ É a versão que recebe atualizações |
+
+### 🆕 Novidade mais recente: ajustar foto e banner
+
+Quando você escolhe **Trocar foto** ou **Trocar banner**, abre uma tela para ajeitar a imagem **antes** de enviar:
+
+- arraste a imagem para posicionar onde quiser;
+- use o zoom de **100% a 400%** (botões **−** e **+** ou a barra);
+- a foto aparece em círculo, igual no Discord; o banner aparece já na proporção final;
+- **Salvar** envia o recorte (foto em **512×512**, banner em **960×340**);
+- **Cancelar** descarta tudo e a tecla **Esc** fecha a tela.
+
+Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
+
+### 🧩 O que já funciona nesta versão
+
+- conectar com o token do bot e ver a lista de servidores;
+- status do bot: **online, ausente, não perturbe e invisível**;
+- canais de texto, anúncios e canais de voz;
+- ler as últimas **50 mensagens** e enviar mensagens de texto;
+- enviar arquivos e vídeos como anexos;
+- trocar **foto**, **banner** e **nome** do bot;
+- mensagens privadas e lista de membros (quem está online ou não);
+- entrar na chamada de voz;
+- lembrar o token com segurança no computador.
+
+📄 Quer os detalhes? Leia o [`ALTERACOES-DESTA-VERSAO.md`](versao-atual-webview/ALTERACOES-DESTA-VERSAO.md) e o [`README.md`](versao-atual-webview/README.md) da versão atual.
+
+<details>
+<summary>🕓 Ver atualizações recentes</summary>
+
+- **0.3.8** — ajuste de foto e banner do bot com zoom e posição.
+- **0.3.7** — status do bot (online, ausente, não perturbe, invisível).
+
+</details>
+
+---
+
+## 👀 De onde a gente veio
+
+Cada tela abaixo é um momento da história. **Da esquerda para a direita, o tempo passa.**
+A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para estudo.
 
 <table>
   <tr>
@@ -19,7 +69,7 @@ Cada tela abaixo é um momento da história do projeto. ➡️ **Da esquerda par
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
-      <b>2️⃣ Design aprovado</b><br/>WebView — cara de Discord 💜
+      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.8)</b><br/>WebView — cara de Discord 💜
     </td>
   </tr>
   <tr>
@@ -29,12 +79,10 @@ Cada tela abaixo é um momento da história do projeto. ➡️ **Da esquerda par
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/05-gpui-perfil.png" width="100%" alt="Perfil do bot, em GPUI"/><br/>
-      <b>4️⃣ Perfil do bot</b><br/>Foto e banner 🖼️
+      <b>4️⃣ Perfil do bot</b><br/>Foto e banner 🖼️ — descontinuada
     </td>
   </tr>
 </table>
-
-💡 **Versão atual:** a **2️⃣ (WebView)**. As outras ficaram guardadas para quem quiser estudar.
 
 ---
 
@@ -42,7 +90,7 @@ Cada tela abaixo é um momento da história do projeto. ➡️ **Da esquerda par
 
 | | Pasta | Situação |
 |---|---|---|
-| ✅ **Use esta** | [`versao-atual-webview/`](versao-atual-webview/) | Recebe atualizações |
+| ⭐ **Use esta** | [`versao-atual-webview/`](versao-atual-webview/) | Recebe atualizações |
 | 🗃️ Só para estudar | [`versao-descontinuada-gpui/`](versao-descontinuada-gpui/) | Não recebe mais atualizações |
 | 📚 Histórico | [`historico/`](historico/) | Os primeiros protótipos |
 
@@ -100,7 +148,7 @@ Cada tela abaixo é um momento da história do projeto. ➡️ **Da esquerda par
 ## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        ✅ versão em desenvolvimento (WebView)
+versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.8)
 versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
 historico/                   📚 etapas 01 a 05 (protótipos)
 docs/imagens/                🖼️ imagens desta página
