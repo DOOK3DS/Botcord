@@ -1,6 +1,6 @@
 [package]
 name = "botcord"
-version = "0.3.12"
+version = "0.3.13"
 edition = "2021"
 description = "Cliente desktop nativo em Rust para interagir com uma conta de bot do Discord"
 license = "MIT"

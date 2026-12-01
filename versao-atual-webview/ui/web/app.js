@@ -2028,6 +2028,14 @@
       if (S.renderPending) { S.renderPending = false; renderGuilds(); }
     });
 
+    // Limpa as marcas de arraste mesmo que o arraste termine fora da lateral.
+    document.addEventListener('dragend', () => {
+      S.drag = null;
+      clearDropMarks();
+      if (S.renderPending) { S.renderPending = false; renderGuilds(); }
+    });
+    document.addEventListener('drop', () => clearDropMarks());
+
     $('folder-close').addEventListener('click', closeFolderSettings);
     $('folder-save').addEventListener('click', saveFolderSettings);
     $('folder-delete').addEventListener('click', deleteFolder);

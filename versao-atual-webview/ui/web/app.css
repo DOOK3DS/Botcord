@@ -1252,6 +1252,7 @@ svg { display: block; flex-shrink: 0; }
 .guild.drop-after { box-shadow: 0 4px 0 -1px #fff; }
 .guild.drop-into, .folder-btn.drop-into { outline: 3px solid #fff; outline-offset: 1px; }
 .guild.dragging, .folder-btn.dragging { opacity: .4; }
+.guild-list { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 .folder-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .folder-btn {
   position: relative;
