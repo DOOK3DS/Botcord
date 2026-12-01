@@ -1,0 +1,1967 @@
+/* Botcord: interface. Fala com o Rust por window.ipc (JSON) e recebe eventos em
+   window.botcord.onBackend(evento). Fora do WebView (ex.: navegador de teste) roda o
+   modo de demonstração com dados fictícios. */
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // Ícones (SVG, herdam a cor do texto)
+  // ------------------------------------------------------------------
+  const svg = (body, cls) =>
+    `<svg class="${cls || ''}" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
+  const ICON = {
+    hash: svg('<path d="M9.5 3.5 7.5 20.5M16.5 3.5 14.5 20.5M4.5 8.5h16M3.5 15.5h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    speaker: svg('<path d="M11 4.5 6.5 8.5H3.5v7h3L11 19.5z" fill="currentColor"/><path d="M15 8.6a4.5 4.5 0 0 1 0 6.8M17.8 6a8.3 8.3 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    mic: svg('<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    headphones: svg('<path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="13" width="4.5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="4.5" height="7" rx="2" fill="currentColor"/>'),
+    gear: svg('<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'),
+    phoneOff: svg('<path d="M3.2 13.4C5.2 11.2 8.4 10 12 10s6.8 1.2 8.8 3.4c.5.6.5 1.4 0 2l-2.2 2.2c-.5.5-1.3.6-1.9.2l-2.3-1.6c-.5-.3-.8-.9-.7-1.5l.1-.9c-.9-.3-1.9-.5-2.9-.5s-2 .2-2.9.5l.1.9c.1.6-.2 1.2-.7 1.5l-2.3 1.6c-.6.4-1.4.3-1.9-.2l-2.2-2.2c-.5-.5-.5-1.4 0-2z" fill="currentColor"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
+    users: svg('<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 14.2c2.4.3 3.9 2 4.2 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    search: svg('<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    chevron: svg('<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+    close: svg('<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
+    file: svg('<path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2"/>'),
+    arrow: svg('<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
+    logo: svg('<path d="M7.5 6.5c2-1 3-1.2 4.5-1.3l.4.8c1.3-.2 2.7-.2 4 0l.4-.8c1.5.1 2.5.3 4.5 1.3 1.9 2.8 2.8 5.8 2.9 9.5-1.6 1.3-3.1 2.1-4.6 2.5l-1-1.6c.6-.2 1.2-.5 1.8-.9l-.5-.4c-3.2 1.5-6.8 1.5-10 0l-.5.4c.6.4 1.2.7 1.8.9l-1 1.6c-1.5-.4-3-1.2-4.6-2.5.1-3.7 1-6.7 2.9-9.5zM9.3 13.6c-.9 0-1.6.9-1.6 2s.7 2 1.6 2 1.6-.9 1.6-2-.7-2-1.6-2zm5.4 0c-.9 0-1.6.9-1.6 2s.7 2 1.6 2 1.6-.9 1.6-2-.7-2-1.6-2z" fill="currentColor"/>', 'logo'),
+  };
+
+  // ------------------------------------------------------------------
+  // Utilidades
+  // ------------------------------------------------------------------
+  const $ = (id) => document.getElementById(id);
+  const hasIpc = Boolean(window.ipc && typeof window.ipc.postMessage === 'function');
+  const AVATAR_COLORS = ['#5865f2', '#57f287', '#fee75c', '#eb459e', '#ed4245', '#3ba55c', '#faa61a', '#9b84ec'];
+  const STATUS_TEXT = { online: 'Online', idle: 'Ausente', dnd: 'Não pertubar', offline: 'Offline', invisible: 'Offline' };
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function initialsOf(name) {
+    const words = String(name || '?').trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) return '?';
+    if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+    return (words[0][0] + words[1][0]).toUpperCase();
+  }
+
+  function colorFor(id) {
+    let hash = 0;
+    for (const ch of String(id || '')) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+  }
+
+  function defaultAvatarUrl(id) {
+    let index = 0;
+    try { index = Number((BigInt(id) >> 22n) % 6n); } catch (_) { index = 0; }
+    return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+  }
+
+  function avatarUrl(id, hash) {
+    if (!hash) return defaultAvatarUrl(id);
+    return `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=80`;
+  }
+
+  // Avatar com iniciais por baixo: se a imagem não carregar, as iniciais aparecem.
+  function avatarHtml(id, name, hash, status, extraClass) {
+    const dot = status ? `<i class="status-dot ${esc(status)}"></i>` : '';
+    return `<div class="avatar ${extraClass || ''}" style="--c:${colorFor(id)}">` +
+      `<span class="initials">${esc(initialsOf(name))}</span>` +
+      `<img src="${esc(avatarUrl(id, hash))}" alt="" draggable="false" onerror="this.remove()">${dot}</div>`;
+  }
+
+  function guildIconUrl(guild) {
+    return `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=96`;
+  }
+
+  function hm(timestamp) {
+    return new Date(timestamp).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function headTime(timestamp) {
+    const date = new Date(timestamp);
+    const now = new Date();
+    const yesterday = new Date(now.getTime() - 86400000);
+    if (sameDay(date, now)) return `Hoje às ${hm(timestamp)}`;
+    if (sameDay(date, yesterday)) return `Ontem às ${hm(timestamp)}`;
+    return `${date.toLocaleDateString('pt-BR')} ${hm(timestamp)}`;
+  }
+
+  function dividerLabel(timestamp) {
+    return new Date(timestamp).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  function displayName(user) {
+    if (!user) return 'Usuário';
+    return user.globalName || user.username || 'Usuário';
+  }
+
+  function formatSize(bytes) {
+    if (!bytes && bytes !== 0) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+    return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  }
+
+  // Ordem igual à do Discord: canais sem categoria primeiro, depois cada categoria.
+  function buildSections(channels) {
+    const byPosition = (a, b) => (a.position - b.position) || String(a.id).localeCompare(String(b.id));
+    const categories = channels.filter((c) => c.type === 4).sort(byPosition);
+    const categoryIds = new Set(categories.map((c) => c.id));
+    const displayable = (c) => c.type === 0 || c.type === 5 || c.type === 2 || c.type === 13;
+    const sections = [];
+    const loose = channels.filter((c) => displayable(c) && !(c.parentId && categoryIds.has(c.parentId))).sort(byPosition);
+    if (loose.length) sections.push({ category: null, channels: loose });
+    for (const category of categories) {
+      const children = channels.filter((c) => displayable(c) && c.parentId === category.id).sort(byPosition);
+      sections.push({ category, channels: children });
+    }
+    return sections;
+  }
+
+  // ------------------------------------------------------------------
+  // Estado
+  // ------------------------------------------------------------------
+  const S = {
+    screen: 'login',
+    me: null,
+    online: false,
+    phase: 'idle',
+    guilds: [],
+    selectedGuild: null,
+    selectedChannel: null,
+    dmMode: false,
+    selectedDm: null,
+    channels: [],
+    roles: [],
+    messages: [],
+    hasMore: false,
+    oldestId: null,
+    stickBottom: true,
+    messageContent: null, // true/false quando online; null antes disso
+    members: new Map(), // guildId -> { members: Map(userId -> member), presences: Map(userId -> status) }
+    dms: [],
+    dmUnread: {},
+    voiceUsers: new Map(), // userId -> { channelId, name }
+    voice: null, // { channelId, guildId, connected, text }
+    muted: false,
+    deafened: false,
+    collapsed: new Set(),
+    membersOpen: true,
+    search: '',
+    profile: null, // { userId, x, y, user }
+    devices: null, // { inputs, outputs, input, output }
+    settingsOpen: false,
+    toastTimer: null,
+    access: new Map(),
+    gs: { open: false, guildId: null, tab: 'overview', confirm: null, openMember: null, memberFilter: '', bans: null },
+  };
+
+  const PHASE_TEXT = {
+    idle: 'Desconectado',
+    connecting: 'Conectando…',
+    authenticating: 'Autenticando…',
+    online: 'Online',
+    reconnecting: 'Reconectando…',
+    failed: 'Desconectado. Tentando de novo…',
+  };
+
+  function phaseCode(phase) {
+    if (typeof phase === 'string') return phase;
+    return Object.keys(phase || {})[0] || 'idle';
+  }
+
+  function currentGuild() {
+    return S.guilds.find((g) => g.id === S.selectedGuild) || null;
+  }
+
+  function membersOf(guildId) {
+    return S.members.get(guildId) || { members: new Map(), presences: new Map() };
+  }
+
+  function memberOf(userId) {
+    const data = membersOf(S.selectedGuild);
+    return data.members.get(userId) || null;
+  }
+
+  function statusOf(userId) {
+    if (S.me && userId === S.me.id) return S.online ? 'online' : 'offline';
+    return membersOf(S.selectedGuild).presences.get(userId) || 'offline';
+  }
+
+  function userName(userId) {
+    if (S.me && userId === S.me.id) return displayName(S.me);
+    const member = memberOf(userId);
+    if (member) return member.name;
+    for (const dm of S.dms) {
+      const recipient = (dm.recipients || []).find((r) => r.id === userId);
+      if (recipient) return displayName(recipient);
+    }
+    const voice = S.voiceUsers.get(userId);
+    if (voice && voice.name) return voice.name;
+    return 'Usuário';
+  }
+
+  function userAvatar(userId) {
+    if (S.me && userId === S.me.id) return S.me.avatar;
+    const member = memberOf(userId);
+    if (member) return member.avatar;
+    for (const dm of S.dms) {
+      const recipient = (dm.recipients || []).find((r) => r.id === userId);
+      if (recipient) return recipient.avatar;
+    }
+    return null;
+  }
+
+  function roleColor(member) {
+    if (!member) return null;
+    let best = null;
+    for (const roleId of member.roles || []) {
+      const role = S.roles.find((r) => r.id === roleId);
+      if (role && role.color && (!best || role.position > best.position)) best = role;
+    }
+    if (!best) return null;
+    return '#' + best.color.toString(16).padStart(6, '0');
+  }
+
+  // ------------------------------------------------------------------
+  // Comunicação com o Rust
+  // ------------------------------------------------------------------
+  function send(message) {
+    if (hasIpc) {
+      window.ipc.postMessage(JSON.stringify(message));
+    } else {
+      Demo.handle(message);
+    }
+  }
+
+  function toast(text, isError) {
+    const el = $('toast');
+    el.textContent = text;
+    el.classList.toggle('error', Boolean(isError));
+    el.classList.add('show');
+    clearTimeout(S.toastTimer);
+    S.toastTimer = setTimeout(() => el.classList.remove('show'), 4200);
+  }
+
+  // Eventos vindos do Rust (ou do modo de demonstração).
+  const handlers = {
+    connected(user) {
+      S.me = user;
+      S.screen = 'app';
+      S.online = false;
+      $('connect-btn').disabled = false;
+      $('login-status').textContent = '';
+      renderAll();
+    },
+    connectionFailed(message) {
+      S.screen = 'login';
+      $('connect-btn').disabled = false;
+      $('login-status').textContent = message;
+      renderAll();
+    },
+    tokenPrefill(token) {
+      if (typeof token === 'string' && token) $('token-input').value = token;
+    },
+    tokenSaved() {},
+    tokenStorageError(message) {
+      toast(`Não foi possível guardar o token: ${message}`, true);
+    },
+    gatewayPhase(phase) {
+      const code = phaseCode(phase);
+      S.phase = code;
+      S.online = code === 'online';
+      S.messageContent = code === 'online' && phase.online ? phase.online.messageContent : null;
+      if (S.online && !S.selectedGuild && !S.dmMode && S.guilds.length) {
+        chooseGuild(S.guilds[0].id);
+        return;
+      }
+      renderAll();
+    },
+    gatewayOffline(message) {
+      toast(message, true);
+    },
+    gatewayFailed(data) {
+      toast(`${data.message} — ${data.details}`, true);
+    },
+    guildUpsert(guild) {
+      const index = S.guilds.findIndex((g) => g.id === guild.id);
+      if (index >= 0) S.guilds[index] = guild; else S.guilds.push(guild);
+      if (!S.selectedGuild && !S.dmMode && S.online) {
+        chooseGuild(guild.id);
+        return;
+      }
+      renderAll();
+    },
+    guildRemoved(id) {
+      S.guilds = S.guilds.filter((g) => g.id !== id);
+      if (S.selectedGuild === id) {
+        S.selectedGuild = null;
+        S.selectedChannel = null;
+        S.channels = [];
+        S.messages = [];
+      }
+      renderAll();
+    },
+    channelsLoaded(channels) {
+      S.channels = channels;
+      renderAll();
+      renderGuildSettings();
+    },
+    messagesLoaded(messages) {
+      S.hasMore = messages.length >= 100;
+      S.oldestId = messages.length ? messages[0].id : null;
+      S.messages = messages;
+      S.stickBottom = true;
+      renderAll();
+    },
+    olderMessagesLoaded(messages) {
+      if (!messages.length) {
+        S.hasMore = false;
+      } else {
+        S.oldestId = messages[0].id;
+        S.hasMore = messages.length >= 100;
+        S.messages = messages.concat(S.messages);
+      }
+      renderMessages({ keepPosition: true });
+    },
+    messageCreated(message) {
+      if (message.channelId === S.selectedChannel) {
+        if (!S.messages.some((m) => m.id === message.id)) S.messages.push(message);
+        renderMessages();
+        renderDmList();
+      } else if (!message.guildId) {
+        S.dmUnread[message.channelId] = (S.dmUnread[message.channelId] || 0) + 1;
+        if (!S.dms.some((dm) => dm.id === message.channelId)) send({ type: 'loadDms' });
+        renderSidebar();
+      }
+    },
+    messageSent(message) {
+      if (message.channelId === S.selectedChannel) {
+        if (!S.messages.some((m) => m.id === message.id)) S.messages.push(message);
+        S.stickBottom = true;
+        renderMessages();
+      }
+      if (message.attachments && message.attachments.length) $('composer-input').value = '';
+    },
+    profileLoaded({ user }) {
+      if (S.profile && S.profile.userId === user.id) {
+        S.profile.user = user;
+        renderProfile();
+      }
+    },
+    profileUpdated({ user }) {
+      S.me = user;
+      renderAll();
+      if (S.profile && S.profile.isMe) renderProfile();
+      toast('Perfil do bot atualizado.');
+    },
+    voiceStatus(data) {
+      if (data.connected) {
+        S.voice = { channelId: data.channelId, guildId: (S.voice && S.voice.guildId) || S.selectedGuild, connected: true, text: data.text };
+      } else if (data.channelId) {
+        S.voice = { channelId: data.channelId, guildId: (S.voice && S.voice.guildId) || S.selectedGuild, connected: false, text: data.text };
+      } else {
+        S.voice = null;
+        if (data.text && !/^(Saiu|Saindo)/.test(data.text)) toast(data.text, true);
+      }
+      renderAll();
+    },
+    voiceStateChanged(data) {
+      if (data.channelId) {
+        S.voiceUsers.set(data.userId, { channelId: data.channelId, name: data.name || userName(data.userId) });
+      } else {
+        S.voiceUsers.delete(data.userId);
+      }
+      renderSidebar();
+    },
+    rolesLoaded(data) {
+      if (data.guildId === S.selectedGuild) {
+        S.roles = data.roles;
+        renderMembers();
+        renderGuildSettings();
+      }
+    },
+    guildAccess(data) {
+      S.access.set(data.guildId, data.access);
+      renderSidebar();
+      renderGuildSettings();
+    },
+    adminDone(data) {
+      toast(data.message);
+      S.gs.bans = null;
+      if (data.guildId === S.selectedGuild) {
+        send({ type: 'loadChannels', guildId: data.guildId });
+        send({ type: 'loadRoles', guildId: data.guildId });
+      }
+      send({ type: 'loadAccess', guildId: data.guildId });
+      loadGuildTab();
+      renderGuildSettings();
+    },
+    guildBans(data) {
+      if (data.guildId !== S.gs.guildId) return;
+      S.gs.bans = data.bans;
+      renderGuildSettings();
+    },
+    membersChunk(data) {
+      const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
+      for (const member of data.members) entry.members.set(member.userId, member);
+      for (const [userId, status] of data.presences) entry.presences.set(userId, status);
+      S.members.set(data.guildId, entry);
+      renderMembers();
+    },
+    memberUpsert(data) {
+      const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
+      entry.members.set(data.member.userId, data.member);
+      S.members.set(data.guildId, entry);
+      renderMembers();
+    },
+    memberRemoved(data) {
+      const entry = S.members.get(data.guildId);
+      if (entry) {
+        entry.members.delete(data.userId);
+        entry.presences.delete(data.userId);
+      }
+      renderMembers();
+    },
+    presenceUpdate(data) {
+      const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
+      entry.presences.set(data.userId, data.status);
+      S.members.set(data.guildId, entry);
+      renderMembers();
+    },
+    dmsLoaded(channels) {
+      S.dms = channels;
+      renderSidebar();
+    },
+    dmOpened(dm) {
+      const index = S.dms.findIndex((item) => item.id === dm.id);
+      if (index >= 0) S.dms[index] = dm; else S.dms.unshift(dm);
+      selectDm(dm.id);
+      toast('Conversa privada aberta.');
+    },
+    devices(data) {
+      S.devices = data;
+      renderSettingsLists();
+    },
+    deviceSaved(data) {
+      if (S.devices) {
+        if (data.kind === 'input') S.devices.input = data.name; else S.devices.output = data.name;
+        renderSettingsLists();
+      }
+      toast('Salvo. Entra em vigor na próxima conexão de voz.');
+    },
+    error(message) {
+      toast(message, true);
+      $('connect-btn').disabled = false;
+    },
+  };
+
+  function onBackend(event) {
+    try {
+      const handler = handlers[event.kind];
+      if (handler) handler(event.data);
+    } catch (error) {
+      console.error(error);
+      toast(`Erro na interface: ${error.message}`, true);
+    }
+  }
+
+  window.botcord = { onBackend };
+
+  // ------------------------------------------------------------------
+  // Ações do usuário
+  // ------------------------------------------------------------------
+  function chooseGuild(guildId) {
+    S.selectedGuild = guildId;
+    S.selectedChannel = null;
+    S.selectedDm = null;
+    S.dmMode = false;
+    S.channels = [];
+    S.roles = [];
+    S.messages = [];
+    S.hasMore = false;
+    S.oldestId = null;
+    S.search = '';
+    $('search-input').value = '';
+    send({ type: 'loadRoles', guildId });
+    send({ type: 'loadChannels', guildId });
+    send({ type: 'loadAccess', guildId });
+    renderAll();
+  }
+
+  function chooseChannel(channelId) {
+    S.selectedChannel = channelId;
+    S.selectedDm = null;
+    S.messages = [];
+    S.hasMore = false;
+    S.oldestId = null;
+    S.stickBottom = true;
+    send({ type: 'loadMessages', channelId });
+    renderAll();
+  }
+
+  function selectDm(dmId) {
+    const dm = S.dms.find((item) => item.id === dmId);
+    if (!dm) return;
+    S.dmMode = true;
+    S.selectedGuild = null;
+    S.selectedDm = dm;
+    S.selectedChannel = dm.id;
+    S.messages = [];
+    S.hasMore = false;
+    S.oldestId = null;
+    S.stickBottom = true;
+    delete S.dmUnread[dm.id];
+    send({ type: 'loadMessages', channelId: dm.id });
+    renderAll();
+  }
+
+  function openDmHome() {
+    S.dmMode = true;
+    S.selectedGuild = null;
+    S.selectedChannel = null;
+    S.selectedDm = null;
+    S.messages = [];
+    send({ type: 'loadDms' });
+    renderAll();
+  }
+
+  function clickVoiceChannel(channelId) {
+    // Como no Discord, o canal de voz abre o chat da call. A conexão de voz continua
+    // separada e sai pelo botão do painel de voz.
+    chooseChannel(channelId);
+    if (S.voice && S.voice.channelId === channelId) return;
+    S.voice = { channelId, guildId: S.selectedGuild, connected: false, text: 'Conectando ao canal de voz…' };
+    send({ type: 'joinVoice', guildId: S.selectedGuild, channelId });
+    renderAll();
+  }
+
+  function toggleMute() {
+    S.muted = !S.muted;
+    send({ type: 'setSelfState', muted: S.muted, deafened: S.deafened });
+    renderUserPanel();
+  }
+
+  function toggleDeafen() {
+    S.deafened = !S.deafened;
+    if (S.deafened) S.muted = true;
+    send({ type: 'setSelfState', muted: S.muted, deafened: S.deafened });
+    renderUserPanel();
+  }
+
+  function sendComposer() {
+    const input = $('composer-input');
+    const content = input.value.trim();
+    if (!content || !S.selectedChannel) return;
+    input.value = '';
+    autosize();
+    send({ type: 'sendMessage', channelId: S.selectedChannel, content });
+  }
+
+  function autosize() {
+    const input = $('composer-input');
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 220) + 'px';
+  }
+
+  function openPopout(userId, x, y) {
+    const isMe = Boolean(S.me && userId === S.me.id);
+    S.profile = { userId, isMe, x, y, user: isMe ? S.me : null };
+    if (!isMe) send({ type: 'fetchProfile', userId });
+    renderProfile();
+  }
+
+  function closePopout() {
+    S.profile = null;
+    $('popout-layer').classList.add('hidden');
+  }
+
+  function openSettings() {
+    S.settingsOpen = true;
+    $('settings-layer').classList.remove('hidden');
+    send({ type: 'openSettings' });
+    renderSettingsLists();
+  }
+
+  function closeSettings() {
+    S.settingsOpen = false;
+    $('settings-layer').classList.add('hidden');
+  }
+
+  // ------------------------------------------------------------------
+  // Configurações do servidor. Cada aba aparece só se o bot tiver a permissão
+  // correspondente (o Rust calcula isso a partir dos cargos do bot). Ações
+  // destrutivas pedem um segundo clique no próprio botão.
+  // ------------------------------------------------------------------
+  const GS_TABS = [
+    { id: 'overview', label: 'Visão geral', allowed: (a) => a.manageGuild },
+    { id: 'channels', label: 'Canais', allowed: (a) => a.manageChannels },
+    { id: 'roles', label: 'Cargos', allowed: (a) => a.manageRoles },
+    {
+      id: 'members',
+      label: 'Membros',
+      allowed: (a) => a.manageNicknames || a.manageRoles || a.moderateMembers || a.kickMembers || a.banMembers,
+    },
+    { id: 'bans', label: 'Banimentos', allowed: (a) => a.banMembers },
+  ];
+  const GS_TIMEOUTS = [[10, '10 minutos'], [60, '1 hora'], [1440, '1 dia'], [10080, '1 semana'], [0, 'Remover castigo']];
+  const GS_BAN_DAYS = [[0, 'Não apagar mensagens'], [1, 'Apagar o último dia'], [7, 'Apagar os últimos 7 dias']];
+  const GS_CHANNEL_KINDS = [[0, 'Texto'], [2, 'Voz'], [4, 'Categoria']];
+
+  function accessOf(guildId) {
+    return S.access.get(guildId || S.selectedGuild) || null;
+  }
+
+  function adminTabs(guildId) {
+    const access = accessOf(guildId);
+    return access ? GS_TABS.filter((tab) => tab.allowed(access)) : [];
+  }
+
+  function isVoiceType(type) {
+    return type === 2 || type === 13;
+  }
+
+  function gsAdmin(action) {
+    if (!S.gs.guildId) return;
+    send({ type: 'admin', guildId: S.gs.guildId, action });
+  }
+
+  function openGuildSettings() {
+    const guildId = S.selectedGuild;
+    if (!guildId) return;
+    if (!accessOf(guildId)) {
+      toast('Verificando as permissões do bot neste servidor…');
+      return;
+    }
+    const tabs = adminTabs(guildId);
+    if (!tabs.length) {
+      toast('O bot não tem permissão para configurar este servidor.', true);
+      return;
+    }
+    S.gs = { ...S.gs, open: true, guildId, tab: tabs[0].id, confirm: null, openMember: null, memberFilter: '', bans: null };
+    $('guild-settings-layer').classList.remove('hidden');
+    loadGuildTab();
+    renderGuildSettings();
+  }
+
+  function closeGuildSettings() {
+    S.gs.open = false;
+    $('guild-settings-layer').classList.add('hidden');
+  }
+
+  function loadGuildTab() {
+    if (S.gs.open && S.gs.tab === 'bans' && S.gs.bans === null) gsAdmin({ action: 'loadBans' });
+  }
+
+  function setGsTab(tab) {
+    S.gs.tab = tab;
+    S.gs.confirm = null;
+    loadGuildTab();
+    renderGuildSettings();
+  }
+
+  function renderGuildSettings() {
+    if (!S.gs.open) return;
+    const access = accessOf(S.gs.guildId) || {};
+    const tabs = adminTabs(S.gs.guildId);
+    if (!tabs.length) {
+      closeGuildSettings();
+      return;
+    }
+    if (!tabs.some((tab) => tab.id === S.gs.tab)) S.gs.tab = tabs[0].id;
+    const guild = S.guilds.find((g) => g.id === S.gs.guildId) || { name: 'Servidor' };
+    $('gs-nav').innerHTML =
+      `<div class="gs-nav-title">${esc(guild.name)}</div>` +
+      tabs
+        .map((tab) => `<button class="gs-tab${tab.id === S.gs.tab ? ' active' : ''}" type="button" data-gs-tab="${tab.id}">${tab.label}</button>`)
+        .join('') +
+      '<div class="gs-nav-note">Aparecem só as áreas que o bot pode administrar neste servidor.</div>';
+    const renderers = { overview: gsOverview, channels: gsChannels, roles: gsRoles, members: gsMembers, bans: gsBans };
+    $('gs-content').innerHTML = renderers[S.gs.tab](access, guild);
+  }
+
+  /// Botão que pede um segundo clique antes de agir (exclusão, expulsão, banimento).
+  function gsConfirmButton(act, id, label) {
+    const armed = S.gs.confirm === `${act}:${id}`;
+    return `<button class="gs-btn danger${armed ? ' armed' : ''}" type="button" data-gs-act="${act}" data-id="${esc(id)}" data-label="${esc(label)}" data-confirm="1">${armed ? 'Confirmar' : label}</button>`;
+  }
+
+  function armGsButton(key) {
+    S.gs.confirm = key;
+    document.querySelectorAll('#gs-content [data-confirm]').forEach((button) => {
+      const own = `${button.dataset.gsAct}:${button.dataset.id || ''}` === key;
+      button.classList.toggle('armed', own);
+      button.textContent = own ? 'Confirmar' : button.dataset.label;
+    });
+  }
+
+  function gsOverview(access, guild) {
+    const icon = guild.icon
+      ? `<img src="${esc(guildIconUrl(guild))}" alt="">`
+      : `<span>${esc(initialsOf(guild.name))}</span>`;
+    return `
+      <h2>Visão geral</h2>
+      <div class="gs-card">
+        <div class="gs-row">
+          <div class="gs-icon">${icon}</div>
+          <div class="gs-row-text">
+            <div class="gs-label">Ícone do servidor</div>
+            <div class="gs-sub">Escolha uma imagem PNG ou JPG. Todos os membros veem a mudança.</div>
+          </div>
+          ${access.manageGuild ? '<button class="gs-btn" type="button" data-gs-act="pickIcon">Trocar ícone</button>' : ''}
+        </div>
+      </div>
+      <div class="gs-card">
+        <label class="gs-label" for="gs-guild-name">Nome do servidor</label>
+        <div class="gs-inline">
+          <input id="gs-guild-name" class="gs-input" maxlength="100" value="${esc(guild.name)}">
+          <button class="gs-btn primary" type="button" data-gs-act="renameGuild">Salvar nome</button>
+        </div>
+      </div>`;
+  }
+
+  function gsChannels() {
+    const ordered = buildSections(S.channels).flatMap((section) =>
+      (section.category ? [section.category] : []).concat(section.channels)
+    );
+    const parentOptions = ['<option value="">Sem categoria</option>']
+      .concat(
+        S.channels
+          .filter((c) => c.type === 4)
+          .map((c) => `<option value="${esc(c.id)}">${esc(c.name)}</option>`)
+      )
+      .join('');
+    const rows = ordered
+      .map((channel) => {
+        const isCategory = channel.type === 4;
+        const isVoice = isVoiceType(channel.type);
+        const label = isCategory ? 'Categoria' : isVoice ? 'Voz' : 'Texto';
+        const topic = isCategory || isVoice
+          ? ''
+          : '<input class="gs-input" data-field="topic" maxlength="1024" placeholder="Novo tópico (opcional)">';
+        return `
+          <div class="gs-item" data-id="${esc(channel.id)}">
+            <div class="gs-item-head">
+              <span class="gs-kind">${label}</span>
+              <input class="gs-input" data-field="name" maxlength="100" value="${esc(channel.name)}">
+              <button class="gs-btn" type="button" data-gs-act="saveChannel" data-id="${esc(channel.id)}">Salvar</button>
+              ${gsConfirmButton('deleteChannel', channel.id, 'Excluir')}
+            </div>
+            ${topic ? `<div class="gs-inline">${topic}</div>` : ''}
+          </div>`;
+      })
+      .join('');
+    return `
+      <h2>Canais</h2>
+      <div class="gs-card">
+        <div class="gs-label">Criar canal</div>
+        <div class="gs-inline">
+          <input id="gs-new-channel" class="gs-input" maxlength="100" placeholder="nome-do-canal">
+          <select id="gs-new-kind" class="gs-select">${GS_CHANNEL_KINDS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>
+          <select id="gs-new-parent" class="gs-select">${parentOptions}</select>
+          <button class="gs-btn primary" type="button" data-gs-act="createChannel">Criar</button>
+        </div>
+      </div>
+      <div class="gs-list">${rows || '<div class="gs-empty">Nenhum canal carregado.</div>'}</div>`;
+  }
+
+  function gsRoles() {
+    const roles = (S.roles || []).filter((role) => role.id !== S.gs.guildId && !role.managed);
+    const rows = roles
+      .map((role) => `
+        <div class="gs-item" data-id="${esc(role.id)}">
+          <div class="gs-item-head">
+            <input type="color" class="gs-color" data-field="color" value="${colorHex(role.color)}" title="Cor do cargo">
+            <input class="gs-input" data-field="name" maxlength="100" value="${esc(role.name)}">
+            <button class="gs-btn" type="button" data-gs-act="saveRole" data-id="${esc(role.id)}">Salvar</button>
+            ${gsConfirmButton('deleteRole', role.id, 'Excluir')}
+          </div>
+          <label class="gs-check"><input type="checkbox" data-field="hoist" ${role.hoist ? 'checked' : ''}> Exibir separado na lista de membros</label>
+        </div>`)
+      .join('');
+    return `
+      <h2>Cargos</h2>
+      <div class="gs-card">
+        <div class="gs-label">Criar cargo</div>
+        <div class="gs-inline">
+          <input id="gs-new-role" class="gs-input" maxlength="100" placeholder="nome do cargo">
+          <button class="gs-btn primary" type="button" data-gs-act="createRole">Criar</button>
+        </div>
+      </div>
+      <div class="gs-list">${rows || '<div class="gs-empty">Nenhum cargo editável.</div>'}</div>
+      <div class="gs-sub gs-note">O Discord só deixa o bot editar cargos abaixo do maior cargo dele na hierarquia do servidor.</div>`;
+  }
+
+  function gsMembers() {
+    return `
+      <h2>Membros</h2>
+      <div class="gs-inline">
+        <input id="gs-member-filter" class="gs-input" placeholder="Buscar membro" value="${esc(S.gs.memberFilter)}">
+      </div>
+      <div id="gs-members-list" class="gs-list">${gsMemberRows(accessOf(S.gs.guildId) || {})}</div>`;
+  }
+
+  function gsMemberRows(access) {
+    const entry = S.members.get(S.gs.guildId);
+    const everyone = entry ? [...entry.members.values()] : [];
+    if (!everyone.length) return '<div class="gs-empty">Os membros ainda estão sendo carregados pelo Gateway.</div>';
+    const query = S.gs.memberFilter.trim().toLowerCase();
+    const list = everyone
+      .filter((member) => !query || member.name.toLowerCase().includes(query))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .slice(0, 100);
+    if (!list.length) return '<div class="gs-empty">Nenhum membro com esse nome.</div>';
+    const more = everyone.length > list.length
+      ? `<div class="gs-sub">Mostrando ${list.length} de ${everyone.length}. Use a busca para achar outros membros.</div>`
+      : '';
+    return list.map((member) => gsMemberRow(member, access)).join('') + more;
+  }
+
+  function refreshMemberList() {
+    const list = $('gs-members-list');
+    if (list) list.innerHTML = gsMemberRows(accessOf(S.gs.guildId) || {});
+  }
+
+  function gsMemberRow(member, access) {
+    const open = S.gs.openMember === member.userId;
+    const chips = member.roles
+      .map((id) => S.roles.find((role) => role.id === id))
+      .filter((role) => role && role.id !== S.gs.guildId)
+      .map((role) => `<span class="gs-chip" style="--role:${colorHex(role.color)}">${esc(role.name)}</span>`)
+      .join('');
+    return `
+      <div class="gs-item gs-member" data-id="${esc(member.userId)}">
+        <div class="gs-item-head">
+          ${avatarHtml(member.userId, member.name, member.avatar)}
+          <div class="gs-member-name">
+            <div>${esc(member.name)}</div>
+            <div class="gs-chips">${chips}</div>
+          </div>
+          <button class="gs-btn" type="button" data-gs-act="toggleMember" data-id="${esc(member.userId)}">${open ? 'Fechar' : 'Gerenciar'}</button>
+        </div>
+        ${open ? gsMemberPanel(member, access) : ''}
+      </div>`;
+  }
+
+  function gsMemberPanel(member, access) {
+    const blocks = [];
+    if (access.manageRoles) {
+      const assignable = S.roles.filter((role) => role.id !== S.gs.guildId && !role.managed);
+      const checks = assignable
+        .map((role) => `<label class="gs-check"><input type="checkbox" data-role-check="${esc(role.id)}" ${member.roles.includes(role.id) ? 'checked' : ''}> ${esc(role.name)}</label>`)
+        .join('');
+      blocks.push(`
+        <div class="gs-block">
+          <div class="gs-label">Cargos</div>
+          <div class="gs-checks">${checks || '<span class="gs-sub">Nenhum cargo editável.</span>'}</div>
+          <button class="gs-btn primary" type="button" data-gs-act="saveMemberRoles" data-id="${esc(member.userId)}">Salvar cargos</button>
+        </div>`);
+    }
+    if (access.manageNicknames) {
+      blocks.push(`
+        <div class="gs-block">
+          <div class="gs-label">Apelido no servidor</div>
+          <div class="gs-inline">
+            <input class="gs-input" data-field="nick" maxlength="32" placeholder="Vazio remove o apelido">
+            <button class="gs-btn primary" type="button" data-gs-act="saveNick" data-id="${esc(member.userId)}">Salvar</button>
+          </div>
+        </div>`);
+    }
+    if (access.moderateMembers) {
+      const options = GS_TIMEOUTS.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
+      blocks.push(`
+        <div class="gs-block">
+          <div class="gs-label">Castigo (silenciar)</div>
+          <div class="gs-inline">
+            <select class="gs-select" data-field="minutes">${options}</select>
+            <button class="gs-btn" type="button" data-gs-act="timeout" data-id="${esc(member.userId)}">Aplicar</button>
+          </div>
+        </div>`);
+    }
+    if (access.kickMembers || access.banMembers) {
+      const days = access.banMembers
+        ? `<select class="gs-select" data-field="deleteDays">${GS_BAN_DAYS.map(([value, label]) => `<option value="${value}">${label}</option>`).join('')}</select>`
+        : '';
+      const kick = access.kickMembers ? gsConfirmButton('kick', member.userId, 'Expulsar') : '';
+      const ban = access.banMembers ? gsConfirmButton('ban', member.userId, 'Banir') : '';
+      blocks.push(`
+        <div class="gs-block">
+          <div class="gs-label">Expulsar ou banir</div>
+          <div class="gs-inline"><input class="gs-input" data-field="reason" maxlength="512" placeholder="Motivo (vai para o registro de auditoria)"></div>
+          <div class="gs-inline">${days}${kick}${ban}</div>
+        </div>`);
+    }
+    return `<div class="gs-panel">${blocks.join('') || '<span class="gs-sub">O bot não tem permissões de moderação aqui.</span>'}</div>`;
+  }
+
+  function gsBans() {
+    if (S.gs.bans === null) return '<h2>Banimentos</h2><div class="gs-empty">Carregando a lista de banimentos…</div>';
+    if (!S.gs.bans.length) return '<h2>Banimentos</h2><div class="gs-empty">Nenhum usuário banido neste servidor.</div>';
+    const rows = S.gs.bans
+      .map((ban) => `
+        <div class="gs-item gs-member">
+          <div class="gs-item-head">
+            ${avatarHtml(ban.userId, ban.name)}
+            <div class="gs-member-name">
+              <div>${esc(ban.name)}</div>
+              <div class="gs-sub">${esc(ban.reason || 'Sem motivo informado')}</div>
+            </div>
+            <button class="gs-btn" type="button" data-gs-act="unban" data-id="${esc(ban.userId)}">Remover banimento</button>
+          </div>
+        </div>`)
+      .join('');
+    return `<h2>Banimentos</h2><div class="gs-list">${rows}</div>`;
+  }
+
+  function handleGsAction(button) {
+    const act = button.dataset.gsAct;
+    const id = button.dataset.id || '';
+    if (button.dataset.confirm) {
+      const key = `${act}:${id}`;
+      if (S.gs.confirm !== key) {
+        armGsButton(key);
+        return;
+      }
+      S.gs.confirm = null;
+    }
+    const row = button.closest('.gs-item');
+    const field = (name) => (row ? row.querySelector(`[data-field="${name}"]`) : null);
+    const value = (name) => (field(name) ? field(name).value : '');
+    const requireText = (text, message) => {
+      if (text) return true;
+      toast(message, true);
+      return false;
+    };
+    switch (act) {
+      case 'pickIcon':
+        send({ type: 'pickGuildIcon', guildId: S.gs.guildId });
+        break;
+      case 'renameGuild': {
+        const name = $('gs-guild-name').value.trim();
+        if (requireText(name, 'Digite o nome do servidor.')) gsAdmin({ action: 'renameGuild', name });
+        break;
+      }
+      case 'createChannel': {
+        const name = $('gs-new-channel').value.trim();
+        const kind = Number($('gs-new-kind').value);
+        if (!requireText(name, 'Digite o nome do canal.')) break;
+        const parentId = kind === 4 ? null : $('gs-new-parent').value || null;
+        gsAdmin({ action: 'createChannel', name, kind, parentId });
+        break;
+      }
+      case 'saveChannel': {
+        const name = value('name').trim();
+        if (requireText(name, 'O canal precisa de um nome.')) {
+          gsAdmin({ action: 'editChannel', channelId: id, name, topic: value('topic').trim() || null });
+        }
+        break;
+      }
+      case 'deleteChannel':
+        gsAdmin({ action: 'deleteChannel', channelId: id });
+        break;
+      case 'createRole': {
+        const name = $('gs-new-role').value.trim();
+        if (requireText(name, 'Digite o nome do cargo.')) gsAdmin({ action: 'createRole', name });
+        break;
+      }
+      case 'saveRole': {
+        const name = value('name').trim();
+        if (!requireText(name, 'O cargo precisa de um nome.')) break;
+        const color = parseInt(value('color').slice(1), 16) || 0;
+        gsAdmin({ action: 'editRole', roleId: id, name, color, hoist: Boolean(field('hoist') && field('hoist').checked) });
+        break;
+      }
+      case 'deleteRole':
+        gsAdmin({ action: 'deleteRole', roleId: id });
+        break;
+      case 'toggleMember':
+        S.gs.openMember = S.gs.openMember === id ? null : id;
+        refreshMemberList();
+        break;
+      case 'saveMemberRoles': {
+        // Cargos gerenciados pelo Discord (de integrações) não aparecem na lista: mantê-los.
+        const assignable = S.roles.filter((role) => role.id !== S.gs.guildId && !role.managed).map((role) => role.id);
+        const entry = S.members.get(S.gs.guildId);
+        const member = entry ? entry.members.get(id) : null;
+        const kept = member ? member.roles.filter((roleId) => !assignable.includes(roleId)) : [];
+        const checked = [...row.querySelectorAll('[data-role-check]:checked')].map((input) => input.dataset.roleCheck);
+        gsAdmin({ action: 'setMemberRoles', userId: id, roles: kept.concat(checked) });
+        break;
+      }
+      case 'saveNick':
+        gsAdmin({ action: 'setNickname', userId: id, nick: value('nick').trim() || null });
+        break;
+      case 'timeout':
+        gsAdmin({ action: 'timeout', userId: id, minutes: Number(value('minutes')) });
+        break;
+      case 'kick':
+        gsAdmin({ action: 'kick', userId: id, reason: value('reason').trim() });
+        break;
+      case 'ban':
+        gsAdmin({ action: 'ban', userId: id, reason: value('reason').trim(), deleteDays: Number(value('deleteDays')) });
+        break;
+      case 'unban':
+        gsAdmin({ action: 'unban', userId: id });
+        break;
+      default:
+        break;
+    }
+  }
+
+
+  function openLink(url) {
+    send({ type: 'openLink', url });
+  }
+
+  // ------------------------------------------------------------------
+  // Markdown leve (negrito, itálico, código, menções, links)
+  // ------------------------------------------------------------------
+  function renderContent(text) {
+    const blocks = [];
+    const inline = [];
+    let s = esc(text || '');
+    s = s.replace(/```([\s\S]*?)```/g, (_, code) => {
+      blocks.push(code.replace(/^[a-zA-Z0-9+-]*\n/, ''));
+      return `\u0000${blocks.length - 1}\u0000`;
+    });
+    s = s.replace(/`([^`\n]+)`/g, (_, code) => {
+      inline.push(code);
+      return `\u0001${inline.length - 1}\u0001`;
+    });
+    s = s.replace(/&lt;@!?(\d+)&gt;/g, (_, id) => `<span class="mention">@${esc(userName(id))}</span>`);
+    s = s.replace(/&lt;#(\d+)&gt;/g, (_, id) => {
+      const channel = S.channels.find((c) => c.id === id);
+      return `<span class="mention">#${esc(channel ? channel.name : 'canal')}</span>`;
+    });
+    s = s.replace(/&lt;a?:(\w+):\d+&gt;/g, ':$1:');
+    s = s.replace(/(https?:\/\/[^\s<]+)/g, (url) => `<a href="${url}" data-link="${url}">${url}</a>`);
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/__([^_\n]+)__/g, '<u>$1</u>');
+    s = s.replace(/~~([^~\n]+)~~/g, '<s>$1</s>');
+    s = s.replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+    s = s.replace(/(^|[^\w])_([^_\n]+)_(?=[^\w]|$)/g, '$1<em>$2</em>');
+    s = s.replace(/\n/g, '<br>');
+    s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${inline[Number(i)]}</code>`);
+    s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre><code>${blocks[Number(i)].replace(/<br>/g, '\n')}</code></pre>`);
+    return s;
+  }
+
+  // ------------------------------------------------------------------
+  // Renderização
+  // ------------------------------------------------------------------
+  function renderAll() {
+    $('login').classList.toggle('hidden', S.screen !== 'login');
+    $('app').classList.toggle('hidden', S.screen !== 'app');
+    if (S.screen !== 'app') return;
+    renderGuilds();
+    renderSidebar();
+    renderVoicePanel();
+    renderUserPanel();
+    renderChatHeader();
+    renderNotice();
+    renderMessages();
+    renderComposer();
+    renderMembers();
+    if (S.profile) renderProfile();
+  }
+
+  function renderGuilds() {
+    const list = $('guild-list');
+    list.innerHTML = S.guilds.map((guild) => {
+      const active = !S.dmMode && guild.id === S.selectedGuild ? ' active' : '';
+      const inner = guild.icon
+        ? `<img src="${esc(guildIconUrl(guild))}" alt="" draggable="false" onerror="this.remove()"><span>${esc(initialsOf(guild.name))}</span>`
+        : `<span>${esc(initialsOf(guild.name))}</span>`;
+      return `<button class="guild${active}" type="button" data-guild="${esc(guild.id)}" title="${esc(guild.name)}">${inner}</button>`;
+    }).join('');
+    $('home-btn').classList.toggle('active', S.dmMode);
+    if (!$('home-btn').innerHTML) $('home-btn').innerHTML = ICON.logo;
+  }
+
+  function dmName(dm) {
+    if (dm.name) return dm.name;
+    const names = (dm.recipients || []).map(displayName);
+    return names.length ? names.join(', ') : 'Conversa vazia';
+  }
+
+  function renderDmList() {
+    if (!S.dmMode) return;
+    const list = $('sidebar-list');
+    const keep = list.scrollTop;
+    const rows = S.dms.map((dm) => {
+      const active = S.selectedDm && S.selectedDm.id === dm.id ? ' active' : '';
+      const first = (dm.recipients || [])[0] || {};
+      const unread = S.dmUnread[dm.id] || 0;
+      const avatar = dm.recipients && dm.recipients.length === 1
+        ? avatarHtml(first.id, displayName(first), first.avatar, null, 'dm-avatar')
+        : `<div class="avatar" style="--c:#5865f2"><span class="initials">${esc(initialsOf(dmName(dm)))}</span></div>`;
+      return `<div class="row dm${active}" data-dm="${esc(dm.id)}">${avatar}` +
+        `<span class="label">${esc(dmName(dm))}</span>` +
+        (unread ? `<span class="unread">${unread}</span>` : '') + `</div>`;
+    }).join('');
+    list.innerHTML = `<div class="sidebar-label plain">Mensagens diretas</div>${rows}`;
+    list.scrollTop = keep;
+  }
+
+  function renderSidebar() {
+    const list = $('sidebar-list');
+    const keep = list.scrollTop;
+    const title = $('sidebar-title');
+    const chevron = $('sidebar-chevron');
+    if (S.dmMode) {
+      // Como no Discord, a coluna de DMs começa pela busca; o título fica na lista.
+      $('sidebar-header').classList.add('hidden');
+      $('dm-search').classList.remove('hidden');
+      list.innerHTML = '';
+      renderDmList();
+      list.scrollTop = keep;
+      return;
+    }
+    $('dm-search').classList.add('hidden');
+    $('sidebar-header').classList.remove('hidden');
+    const guild = currentGuild();
+    title.textContent = guild ? guild.name : 'Selecione um servidor';
+    const canAdmin = Boolean(guild) && adminTabs(guild.id).length > 0;
+    $('sidebar-header').classList.toggle('can-admin', canAdmin);
+    chevron.innerHTML = guild ? (canAdmin ? ICON.gear : ICON.chevron) : '';
+    if (!guild) {
+      list.innerHTML = '<div class="empty-list" style="padding:12px 8px">Aguardando o Gateway do Discord…</div>';
+      return;
+    }
+    let html = '';
+    for (const section of buildSections(S.channels)) {
+      if (section.category) {
+        const collapsed = S.collapsed.has(section.category.id);
+        html += `<div class="sidebar-label${collapsed ? ' collapsed' : ''}" data-cat="${esc(section.category.id)}">${ICON.chevron}<span>${esc(section.category.name.toUpperCase())}</span></div>`;
+        if (collapsed) continue;
+      }
+      for (const channel of section.channels) html += channelRow(channel);
+    }
+    list.innerHTML = html || '<div class="empty-list" style="padding:12px 8px">Nenhum canal de texto ou voz.</div>';
+    list.scrollTop = keep;
+  }
+
+  function channelRow(channel) {
+    if (channel.type === 2 || channel.type === 13) {
+      const live = S.voice && S.voice.channelId === channel.id;
+      const users = [...S.voiceUsers.entries()].filter(([, v]) => v.channelId === channel.id);
+      const rowClass = (live ? ' voice-live' : '') + (channel.id === S.selectedChannel ? ' active' : '');
+      const usersHtml = users.length
+        ? `<div class="voice-users">${users.map(([userId, v]) => `<div class="voice-user">${avatarHtml(userId, v.name, userAvatar(userId))}<span>${esc(v.name || userName(userId))}</span></div>`).join('')}</div>`
+        : '';
+      return `<div class="row${rowClass}" data-voice="${esc(channel.id)}">${ICON.speaker}<span class="label">${esc(channel.name)}</span></div>${usersHtml}`;
+    }
+    const active = channel.id === S.selectedChannel ? ' active' : '';
+    return `<div class="row${active}" data-channel="${esc(channel.id)}">${ICON.hash}<span class="label">${esc(channel.name)}</span></div>`;
+  }
+
+  function renderVoicePanel() {
+    const panel = $('voice-panel');
+    if (!S.voice) {
+      panel.classList.add('hidden');
+      return;
+    }
+    panel.classList.remove('hidden');
+    const title = $('voice-title');
+    title.textContent = S.voice.connected ? 'Voz conectada' : (S.voice.text || 'Conectando…');
+    title.classList.toggle('pending', !S.voice.connected);
+    const channel = S.channels.find((c) => c.id === S.voice.channelId);
+    const guild = S.guilds.find((g) => g.id === S.voice.guildId);
+    $('voice-sub').textContent = [channel ? channel.name : 'Canal de voz', guild ? guild.name : ''].filter(Boolean).join(' / ');
+    $('voice-leave').innerHTML = ICON.phoneOff;
+  }
+
+  function renderUserPanel() {
+    const me = S.me;
+    if (!me) return;
+    $('me-avatar').outerHTML = avatarHtml(me.id, displayName(me), me.avatar, S.online ? 'online' : 'offline').replace('<div class="avatar ', '<div id="me-avatar" class="avatar ');
+    $('me-name').textContent = displayName(me);
+    $('me-sub').textContent = S.online ? 'Online' : (PHASE_TEXT[S.phase] || 'Desconectado');
+    const mute = $('mute-btn');
+    mute.innerHTML = ICON.mic;
+    mute.classList.toggle('off', S.muted);
+    mute.title = S.muted ? 'Ativar microfone' : 'Desativar microfone';
+    const deafen = $('deafen-btn');
+    deafen.innerHTML = ICON.headphones;
+    deafen.classList.toggle('off', S.deafened);
+    deafen.title = S.deafened ? 'Ativar saída de áudio' : 'Silenciar saída de áudio';
+    $('settings-btn').innerHTML = ICON.gear;
+  }
+
+  function renderChatHeader() {
+    const title = $('chat-title');
+    const membersBtn = $('members-btn');
+    $('search-icon').innerHTML = ICON.search;
+    membersBtn.innerHTML = ICON.users;
+    if (S.dmMode && S.selectedDm) {
+      const dm = S.selectedDm;
+      const first = (dm.recipients || [])[0] || {};
+      const avatar = dm.recipients && dm.recipients.length === 1
+        ? avatarHtml(first.id, displayName(first), first.avatar)
+        : '';
+      title.innerHTML = `${avatar}<span>${esc(dmName(dm))}</span>`;
+      membersBtn.classList.add('hidden');
+    } else if (S.dmMode) {
+      title.innerHTML = '<span>Selecione uma conversa</span>';
+      membersBtn.classList.add('hidden');
+    } else {
+      const channel = S.channels.find((c) => c.id === S.selectedChannel);
+      if (channel) {
+        title.innerHTML = `${isVoiceType(channel.type) ? ICON.speaker : ICON.hash}<span>${esc(channel.name)}</span>`;
+      } else {
+        title.innerHTML = '<span>Selecione um canal</span>';
+      }
+      membersBtn.classList.toggle('hidden', !channel);
+      membersBtn.classList.toggle('on', S.membersOpen);
+    }
+    $('chat-header').querySelectorAll('.title svg').forEach((svgEl) => svgEl.setAttribute('width', '24'));
+  }
+
+  function renderNotice() {
+    const el = $('notice');
+    if (S.online && S.messageContent === false) {
+      el.innerHTML = '<strong>O Discord não está enviando o conteúdo das mensagens.</strong> ' +
+        'Textos, anexos, GIFs, figurinhas e embeds de bots aparecem vazios. Ative a intenção ' +
+        '<em>Message Content</em> em Developer Portal → seu app → Bot → Privileged Gateway Intents e reconecte.';
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  }
+
+  function renderComposer() {
+    const input = $('composer-input');
+    const attach = $('attach-btn');
+    attach.innerHTML = ICON.plus;
+    const channel = S.channels.find((c) => c.id === S.selectedChannel);
+    let placeholder = 'Selecione um canal';
+    if (S.dmMode && S.selectedDm) placeholder = `Conversar com ${dmName(S.selectedDm)}`;
+    else if (channel) {
+      placeholder = isVoiceType(channel.type) ? `Conversar no chat de ${channel.name}` : `Conversar em #${channel.name}`;
+    }
+    input.placeholder = placeholder;
+    const enabled = Boolean(S.selectedChannel);
+    input.disabled = !enabled;
+    attach.disabled = !enabled;
+  }
+
+  function renderMessages(options) {
+    const el = $('messages');
+    const previousTop = el.scrollTop;
+    const previousHeight = el.scrollHeight;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    const search = S.search;
+    const list = search
+      ? S.messages.filter((m) => (m.content || '').toLowerCase().includes(search))
+      : S.messages;
+
+    if (!S.selectedChannel) {
+      el.innerHTML = `<div class="messages-empty"><div class="big">${ICON.hash}</div>` +
+        `<h2>${S.dmMode ? 'Nenhuma conversa aberta' : 'Escolha um canal'}</h2>` +
+        `<div>${S.dmMode ? 'Escolha uma conversa na lista ou abra uma pelo ID do usuário.' : 'Selecione um canal de texto na barra lateral para ver as mensagens.'}</div></div>`;
+      return;
+    }
+
+    let html = '';
+    if (S.hasMore && !search) {
+      html += '<button class="load-more" type="button" id="load-more">Carregar mensagens anteriores</button>';
+    }
+    if (!list.length) {
+      html += `<div class="messages-empty"><div>${search ? 'Nenhuma mensagem encontrada.' : 'Ainda não há mensagens neste canal.'}</div></div>`;
+    }
+    list.forEach((message, index) => {
+      const prev = list[index - 1];
+      const current = new Date(message.timestamp);
+      const newDay = !prev || !sameDay(new Date(prev.timestamp), current);
+      if (newDay) html += `<div class="divider"><span>${esc(dividerLabel(message.timestamp))}</span></div>`;
+      const gap = prev ? (current - new Date(prev.timestamp)) / 60000 : Infinity;
+      const compact = !newDay && prev && prev.author.id === message.author.id && gap < 7 && gap >= 0;
+      html += messageHtml(message, compact);
+    });
+    el.innerHTML = html;
+
+    if (options && options.keepPosition) {
+      el.scrollTop = el.scrollHeight - previousHeight + previousTop;
+    } else if (S.stickBottom || nearBottom) {
+      el.scrollTop = el.scrollHeight;
+      S.stickBottom = true;
+    } else {
+      el.scrollTop = previousTop;
+    }
+    S.stickBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+  }
+
+  // Cor do embed (inteiro do Discord) em hexadecimal.
+  function colorHex(value) {
+    return typeof value === 'number' && value ? '#' + value.toString(16).padStart(6, '0') : '#4e5058';
+  }
+
+  // Forma de onda da mensagem de voz: barras proporcionais aos bytes em base64.
+  function waveformHtml(waveform) {
+    let bytes = [];
+    try {
+      bytes = Array.from(atob(waveform), (ch) => ch.charCodeAt(0));
+    } catch (_) { bytes = []; }
+    if (!bytes.length) return '';
+    const bars = [];
+    const step = Math.max(1, Math.floor(bytes.length / 48));
+    for (let i = 0; i < bytes.length && bars.length < 48; i += step) {
+      const h = Math.max(2, Math.round((bytes[i] / 255) * 24));
+      bars.push(`<i style="height:${h}px"></i>`);
+    }
+    return `<div class="wave">${bars.join('')}</div>`;
+  }
+
+  function attachmentHtml(att, message) {
+    const type = att.contentType || '';
+    const name = att.filename || 'arquivo';
+    const url = esc(att.url);
+    const meta = `<div class="att-meta">${esc(name)}${att.size ? ' · ' + esc(formatSize(att.size)) : ''}</div>`;
+    const isAudio = type.startsWith('audio/') || /\.(ogg|mp3|wav|m4a|flac|opus)$/i.test(name);
+    if (isAudio) {
+      const voice = (message.flags & 8192) !== 0;
+      const dur = att.durationSecs ? ` · ${Math.round(att.durationSecs)}s` : '';
+      return `<div class="att-audio${voice ? ' voice' : ''}">` +
+        (voice ? '<div class="att-label">Mensagem de voz' + esc(dur) + '</div>' : '') +
+        (voice && att.waveform ? waveformHtml(att.waveform) : '') +
+        `<audio controls preload="metadata" src="${url}"></audio>` +
+        (voice ? '' : meta) + `</div>`;
+    }
+    const isVideo = type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(name);
+    if (isVideo) {
+      return `<div class="att-video-wrap"><video class="att-video" controls preload="metadata" src="${url}"></video>${meta}</div>`;
+    }
+    const isImage = type.startsWith('image/') || /\.(png|jpe?g|gif|webp|avif)$/i.test(name);
+    if (isImage) {
+      return `<img class="att-img" src="${url}" alt="${esc(name)}" data-url="${url}" draggable="false">`;
+    }
+    return `<div class="att-file" data-url="${url}">${ICON.file}<div class="meta"><div class="name">${esc(name)}</div>` +
+      `<div class="size">${esc(formatSize(att.size))}</div></div></div>`;
+  }
+
+  // Figurinhas: PNG e APNG (1, 2), GIF (4) e Lottie (3, animação em JSON que não é desenhada aqui).
+  function stickerHtml(sticker) {
+    const name = sticker.name || 'figurinha';
+    if (sticker.format_type === 3) {
+      return `<div class="sticker-fallback">Figurinha animada: ${esc(name)}</div>`;
+    }
+    const ext = sticker.format_type === 4 ? 'gif' : 'png';
+    return `<img class="sticker" alt="${esc(name)}" title="${esc(name)}" data-fallback="${esc(name)}" ` +
+      `src="https://cdn.discordapp.com/stickers/${esc(sticker.id)}.${ext}?size=160" draggable="false">`;
+  }
+
+  // Embeds: cartões de webhooks e bots, GIFs do seletor (gifv), imagens e links.
+  function embedHtml(e) {
+    const color = colorHex(e.color);
+    if (e.type === 'gifv' && e.video && e.video.url) {
+      return `<div class="emb emb-media" style="border-left-color:${color}">` +
+        `<video class="emb-video" src="${esc(e.video.url)}" autoplay loop muted playsinline></video></div>`;
+    }
+    let inner = '';
+    if (e.author && e.author.name) {
+      inner += `<div class="emb-author">${e.author.icon_url ? `<img class="emb-author-icon" src="${esc(e.author.icon_url)}" alt="" onerror="this.remove()">` : ''}` +
+        `<span>${renderContent(e.author.name)}</span></div>`;
+    }
+    if (e.title) {
+      inner += e.url
+        ? `<div class="emb-title"><a href="${esc(e.url)}" data-link="${esc(e.url)}">${renderContent(e.title)}</a></div>`
+        : `<div class="emb-title">${renderContent(e.title)}</div>`;
+    }
+    if (e.description) inner += `<div class="emb-desc">${renderContent(e.description)}</div>`;
+    if (Array.isArray(e.fields) && e.fields.length) {
+      inner += '<div class="emb-fields">' + e.fields.map((f) =>
+        `<div class="emb-field${f.inline ? ' inline' : ''}"><div class="emb-fname">${renderContent(f.name)}</div>` +
+        `<div class="emb-fvalue">${renderContent(f.value)}</div></div>`).join('') + '</div>';
+    }
+    if (e.image && e.image.url) {
+      inner += `<img class="emb-image" src="${esc(e.image.url)}" data-url="${esc(e.image.url)}" alt="" onerror="this.remove()">`;
+    }
+    if (e.type === 'video' && e.video && e.video.url) {
+      inner += `<video class="emb-video" src="${esc(e.video.url)}" controls preload="metadata"></video>`;
+    }
+    const thumb = e.thumbnail && e.thumbnail.url
+      ? `<img class="emb-thumb" src="${esc(e.thumbnail.url)}" alt="" onerror="this.remove()">`
+      : '';
+    const footer = (e.footer && e.footer.text) || e.timestamp;
+    if (footer) {
+      inner += `<div class="emb-footer">${e.footer && e.footer.text ? esc(e.footer.text) : ''}` +
+        `${e.footer && e.footer.text && e.timestamp ? ' · ' : ''}${e.timestamp ? esc(new Date(e.timestamp).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })) : ''}</div>`;
+    }
+    return `<div class="emb" style="border-left-color:${color}">${thumb}${inner}</div>`;
+  }
+
+  // Botões e menus: não dá para responder às interações, então aparecem desativados.
+  function componentsHtml(rows) {
+    return rows.filter((row) => Array.isArray(row.components)).map((row) =>
+      '<div class="cmp-row">' + row.components.map((c) => {
+        if (c.type === 2) {
+          const label = esc(c.label || 'Botão');
+          if (c.style === 5 && c.url) return `<a class="cmp-btn link" data-link="${esc(c.url)}">${label}</a>`;
+          const styles = { 1: 'primary', 2: 'secondary', 3: 'success', 4: 'danger' };
+          return `<button class="cmp-btn ${styles[c.style] || 'secondary'}" type="button" disabled>${label}</button>`;
+        }
+        if (c.type === 3) return `<div class="cmp-select">${esc(c.placeholder || 'Selecione uma opção')}</div>`;
+        return '';
+      }).join('') + '</div>').join('');
+  }
+
+  // Mensagens de sistema (entrada e impulsos de servidor).
+  const SYSTEM_TEXT = {
+    7: 'entrou no servidor.',
+    8: 'impulsionou o servidor!',
+    9: 'impulsionou o servidor! O servidor alcançou o nível 1!',
+    10: 'impulsionou o servidor! O servidor alcançou o nível 2!',
+    11: 'impulsionou o servidor! O servidor alcançou o nível 3!',
+  };
+
+  function messageHtml(message, compact) {
+    const author = message.author || {};
+    const name = author.globalName || author.username || 'Usuário';
+    const member = memberOf(author.id);
+    const color = roleColor(member);
+    const style = color ? ` style="color:${color}"` : '';
+    const bot = author.bot ? '<span class="bot-tag">APP</span>' : '';
+
+    if (SYSTEM_TEXT[message.type]) {
+      return `<div class="msg sys-msg" data-msg="${esc(message.id)}">` +
+        `<div class="msg-left"><span class="sys-icon">${ICON.arrow}</span></div>` +
+        `<div class="msg-body"><div class="content"><span class="author"${style}>${esc(name)}</span> ${esc(SYSTEM_TEXT[message.type])}` +
+        `<span class="time"> ${esc(hm(message.timestamp))}</span></div></div></div>`;
+    }
+
+    const body = message.content ? renderContent(message.content) : '';
+    const stickers = (message.stickerItems || []).map(stickerHtml).join('');
+    const attachments = (message.attachments || []).map((att) => attachmentHtml(att, message)).join('');
+    const embeds = (message.embeds || []).map(embedHtml).join('');
+    const components = componentsHtml(message.components || []);
+    const hasParts = body || stickers || attachments || embeds || components;
+    let fallback = '';
+    if (!hasParts) {
+      fallback = S.messageContent === false
+        ? '<div class="content-missing">Conteúdo não recebido: ative a intenção Message Content no Developer Portal.</div>'
+        : `<div class="content-missing">Mensagem sem conteúdo compatível (tipo ${esc(message.type)}).</div>`;
+    }
+
+    const left = compact
+      ? `<span class="time-small">${hm(message.timestamp)}</span>`
+      : avatarHtml(author.id, name, author.avatar, null, 'author-avatar');
+    const head = compact
+      ? ''
+      : `<div class="msg-head"><span class="author" data-user="${esc(author.id)}"${style}>${esc(name)}</span>${bot}<span class="time">${esc(headTime(message.timestamp))}</span></div>`;
+    return `<div class="msg${compact ? ' compact' : ''}" data-msg="${esc(message.id)}">` +
+      `<div class="msg-left" data-user="${esc(author.id)}">${left}</div>` +
+      `<div class="msg-body">${head}` +
+      (body ? `<div class="content">${body}</div>` : '') +
+      stickers + attachments + embeds + components + fallback + `</div></div>`;
+  }
+
+  function renderMembers() {
+    const el = $('members');
+    const guild = currentGuild();
+    const visible = !S.dmMode && guild && S.selectedChannel && S.membersOpen;
+    el.classList.toggle('hidden', !visible);
+    if (!visible) return;
+    const data = membersOf(guild.id);
+    const hoisted = S.roles
+      .filter((r) => r.hoist && !r.managed && r.id !== guild.id)
+      .sort((a, b) => b.position - a.position);
+    const groups = new Map();
+    const online = [];
+    const offline = [];
+    for (const member of data.members.values()) {
+      const status = data.presences.get(member.userId) || 'offline';
+      const isOnline = status !== 'offline' && status !== 'invisible';
+      if (!isOnline) { offline.push({ member, status }); continue; }
+      const role = hoisted.find((r) => (member.roles || []).includes(r.id));
+      if (role) {
+        if (!groups.has(role.id)) groups.set(role.id, []);
+        groups.get(role.id).push({ member, status });
+      } else {
+        online.push({ member, status });
+      }
+    }
+    const byName = (a, b) => a.member.name.localeCompare(b.member.name, 'pt-BR');
+    let html = '';
+    const row = (entry) => {
+      const { member, status } = entry;
+      const color = roleColor(member);
+      const style = color ? ` style="color:${color}"` : '';
+      const offlineClass = status === 'offline' || status === 'invisible' ? ' offline' : '';
+      return `<div class="member${offlineClass}" data-user="${esc(member.userId)}">` +
+        avatarHtml(member.userId, member.name, member.avatar, status) +
+        `<span class="mname"${style}>${esc(member.name)}</span>${member.bot ? '<span class="bot-tag">APP</span>' : ''}</div>`;
+    };
+    for (const role of hoisted) {
+      const list = groups.get(role.id);
+      if (!list || !list.length) continue;
+      list.sort(byName);
+      html += `<div class="members-label">${esc(role.name)} — ${list.length}</div>` + list.map(row).join('');
+    }
+    if (online.length) {
+      online.sort(byName);
+      html += `<div class="members-label">Online — ${online.length}</div>` + online.map(row).join('');
+    }
+    if (offline.length) {
+      offline.sort(byName);
+      html += `<div class="members-label">Offline — ${offline.length}</div>` + offline.map(row).join('');
+    }
+    el.innerHTML = html || '<div class="empty-list" style="padding:12px 8px">Nenhum membro carregado ainda.</div>';
+  }
+
+  function renderProfile() {
+    const p = S.profile;
+    const layer = $('popout-layer');
+    if (!p) { layer.classList.add('hidden'); return; }
+    layer.classList.remove('hidden');
+    const user = p.user || (p.isMe ? S.me : null);
+    const member = p.isMe ? null : memberOf(p.userId);
+    const name = user ? displayName(user) : (member ? member.name : userName(p.userId));
+    const username = user && user.username ? user.username : '';
+    const status = p.isMe ? (S.online ? 'online' : 'offline') : statusOf(p.userId);
+    const banner = user && user.banner
+      ? `background-image:url(https://cdn.discordapp.com/banners/${user.id}/${user.banner}.png?size=600);background-color:${colorFor(p.userId)}`
+      : `background-color:${roleColor(member) || colorFor(p.userId)}`;
+    const hash = user ? user.avatar : (member ? member.avatar : null);
+    const avatar = `<div class="pop-avatar"><div class="avatar" style="--c:${colorFor(p.userId)};width:100%;height:100%">` +
+      `<span class="initials">${esc(initialsOf(name))}</span>` +
+      `<img src="${esc(avatarUrl(p.userId, hash))}" alt="" draggable="false" onerror="this.remove()"></div>` +
+      `<i class="status-dot ${esc(status)}"></i></div>`;
+    const statusLabel = STATUS_TEXT[status] || 'Offline';
+    let actions;
+    if (p.isMe) {
+      actions = `<div class="pop-section"><div class="pop-label">Perfil do bot</div>` +
+        `<div class="pop-row"><button class="btn-secondary" type="button" data-action="avatar">Trocar foto</button>` +
+        `<button class="btn-secondary" type="button" data-action="banner">Trocar banner</button></div>` +
+        `<div class="pop-label" style="margin-top:12px">Nome do bot</div>` +
+        `<input class="pop-input" id="bot-name" type="text" maxlength="32" value="${esc(name)}" spellcheck="false">` +
+        `<button class="pop-btn-primary" type="button" data-action="save-name">Salvar nome</button>` +
+        `<div class="pop-note">O Discord limita essas alterações. Se aparecer erro de limite, aguarde alguns minutos.</div></div>`;
+    } else {
+      actions = `<button class="pop-btn-primary" type="button" data-action="dm" data-user="${esc(p.userId)}">Enviar mensagem privada</button>` +
+        `<div class="pop-note">O bot só consegue enviar DMs a membros de servidores em comum.</div>`;
+    }
+    const pop = $('popout');
+    pop.innerHTML = `<div class="pop-banner" style="${banner}"></div>` +
+      `<div class="pop-avatar-row">${avatar}</div>` +
+      `<div class="pop-body">` +
+      `<div class="pop-name">${esc(name)}</div>` +
+      (username ? `<div class="pop-user">${esc(username)}</div>` : '') +
+      `<div class="pop-status"><span class="dot ${esc(status)}"></span>${esc(statusLabel)}</div>` +
+      `<div class="pop-divider"></div>${actions}</div>`;
+    // Posiciona ao lado do clique, sem sair da janela.
+    const width = 340;
+    const height = pop.offsetHeight;
+    const left = Math.max(8, Math.min(p.x - width - 12 < 8 ? p.x + 12 : p.x - width - 12, window.innerWidth - width - 8));
+    const top = Math.max(8, Math.min(p.y - 40, window.innerHeight - height - 8));
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+
+  function renderSettingsLists() {
+    if (!S.settingsOpen) return;
+    const devices = S.devices || { inputs: [], outputs: [], input: null, output: null };
+    const build = (list, selected, kind) => {
+      const rows = [`<div class="opt default${!selected ? ' selected' : ''}" data-kind="${kind}" data-index="-1">` +
+        `<span class="check-slot">${!selected ? ICON.check : ''}</span><span class="opt-text">Padrão do sistema</span></div>`];
+      list.forEach((name, index) => {
+        const isSelected = selected === name;
+        rows.push(`<div class="opt${isSelected ? ' selected' : ''}" data-kind="${kind}" data-index="${index}">` +
+          `<span class="check-slot">${isSelected ? ICON.check : ''}</span><span class="opt-text" title="${esc(name)}">${esc(name)}</span></div>`);
+      });
+      if (!list.length) rows.push('<div class="empty-list">Nenhum dispositivo encontrado.</div>');
+      return rows.join('');
+    };
+    $('input-list').innerHTML = build(devices.inputs || [], devices.input, 'input');
+    $('output-list').innerHTML = build(devices.outputs || [], devices.output, 'output');
+  }
+
+  // ------------------------------------------------------------------
+  // Eventos da página
+  // ------------------------------------------------------------------
+  function bindEvents() {
+    $('login-logo').innerHTML = ICON.logo;
+    $('connect-btn').addEventListener('click', () => {
+      const token = $('token-input').value.trim();
+      if (!token) {
+        $('login-status').textContent = 'Cole o token do bot para entrar.';
+        return;
+      }
+      $('login-status').textContent = 'Conectando…';
+      $('connect-btn').disabled = true;
+      send({ type: 'connect', token, remember: $('remember').checked });
+    });
+    $('token-input').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') $('connect-btn').click();
+    });
+
+    $('guild-list').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-guild]');
+      if (button) chooseGuild(button.dataset.guild);
+    });
+    $('home-btn').addEventListener('click', openDmHome);
+
+    $('sidebar-list').addEventListener('click', (event) => {
+      const label = event.target.closest('[data-cat]');
+      if (label) {
+        const id = label.dataset.cat;
+        if (S.collapsed.has(id)) S.collapsed.delete(id); else S.collapsed.add(id);
+        renderSidebar();
+        return;
+      }
+      const voice = event.target.closest('[data-voice]');
+      if (voice) { clickVoiceChannel(voice.dataset.voice); return; }
+      const channel = event.target.closest('[data-channel]');
+      if (channel) { chooseChannel(channel.dataset.channel); return; }
+      const dm = event.target.closest('[data-dm]');
+      if (dm) selectDm(dm.dataset.dm);
+    });
+
+    $('dm-input').addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      const id = event.target.value.trim();
+      if (!/^\d{5,}$/.test(id)) {
+        toast('Digite o ID numérico do usuário para abrir a conversa.', true);
+        return;
+      }
+      event.target.value = '';
+      send({ type: 'openDm', recipientId: id });
+      toast('Abrindo conversa privada…');
+    });
+
+    $('voice-leave').addEventListener('click', () => {
+      if (S.voice) send({ type: 'leaveVoice', guildId: S.voice.guildId || S.selectedGuild });
+    });
+    $('me-card').addEventListener('click', () => {
+      if (S.me) openPopout(S.me.id, window.innerWidth - 300, window.innerHeight - 120);
+    });
+    $('mute-btn').addEventListener('click', toggleMute);
+    $('deafen-btn').addEventListener('click', toggleDeafen);
+    $('settings-btn').addEventListener('click', openSettings);
+
+    $('members-btn').addEventListener('click', () => {
+      S.membersOpen = !S.membersOpen;
+      renderChatHeader();
+      renderMembers();
+    });
+    $('search-input').addEventListener('input', (event) => {
+      S.search = event.target.value.trim().toLowerCase();
+      renderMessages();
+    });
+
+    $('messages').addEventListener('click', (event) => {
+      const more = event.target.closest('#load-more');
+      if (more && S.oldestId) {
+        send({ type: 'loadMessages', channelId: S.selectedChannel, before: S.oldestId });
+        return;
+      }
+      const link = event.target.closest('a[data-link]');
+      if (link) { event.preventDefault(); openLink(link.dataset.link); return; }
+      const file = event.target.closest('[data-url]');
+      if (file) { openLink(file.dataset.url); return; }
+      const user = event.target.closest('[data-user]');
+      if (user && user.dataset.user) openPopout(user.dataset.user, event.clientX, event.clientY);
+    });
+    $('messages').addEventListener('error', (event) => {
+      const img = event.target;
+      if (img.tagName === 'IMG' && img.dataset.fallback) {
+        const box = document.createElement('div');
+        box.className = 'sticker-fallback';
+        box.textContent = img.dataset.fallback;
+        img.replaceWith(box);
+      }
+    }, true);
+    $('messages').addEventListener('load', (event) => {
+      if (event.target.tagName === 'IMG' && S.stickBottom) {
+        const el = $('messages');
+        el.scrollTop = el.scrollHeight;
+      }
+    }, true);
+    $('messages').addEventListener('scroll', (event) => {
+      const el = event.target;
+      S.stickBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+    });
+
+    $('composer-input').addEventListener('input', autosize);
+    $('composer-input').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        sendComposer();
+      }
+    });
+    $('composer').addEventListener('submit', (event) => event.preventDefault());
+    $('attach-btn').addEventListener('click', () => {
+      if (!S.selectedChannel) return;
+      send({ type: 'uploadFile', channelId: S.selectedChannel, caption: $('composer-input').value.trim() });
+    });
+
+    $('members').addEventListener('click', (event) => {
+      const row = event.target.closest('[data-user]');
+      if (row) openPopout(row.dataset.user, event.clientX, event.clientY);
+    });
+
+    $('popout-layer').addEventListener('click', (event) => {
+      if (event.target === $('popout-layer')) { closePopout(); return; }
+      const action = event.target.closest('[data-action]');
+      if (!action) return;
+      const kind = action.dataset.action;
+      if (kind === 'avatar') send({ type: 'updateAvatar' });
+      if (kind === 'banner') send({ type: 'updateBanner' });
+      if (kind === 'save-name') send({ type: 'updateName', name: $('bot-name').value });
+      if (kind === 'dm') {
+        send({ type: 'openDm', recipientId: action.dataset.user });
+        closePopout();
+      }
+    });
+
+    $('settings-close').innerHTML = ICON.close;
+    $('settings-layer').addEventListener('click', (event) => {
+      if (event.target === $('settings-layer')) { closeSettings(); return; }
+      const option = event.target.closest('.opt');
+      if (!option || !S.devices) return;
+      const kind = option.dataset.kind;
+      const index = Number(option.dataset.index);
+      const list = kind === 'input' ? S.devices.inputs : S.devices.outputs;
+      const name = index >= 0 ? list[index] : null;
+      send({ type: 'pickDevice', kind, name });
+    });
+    $('settings-close').addEventListener('click', closeSettings);
+
+    $('sidebar-header').addEventListener('click', () => {
+      if (!currentGuild()) return;
+      if (!accessOf()) {
+        toast('Verificando as permissões do bot neste servidor…');
+        return;
+      }
+      if (adminTabs().length) openGuildSettings();
+      else toast('O bot não tem permissão para configurar este servidor.', true);
+    });
+    $('gs-close').innerHTML = ICON.close;
+    $('gs-close').addEventListener('click', closeGuildSettings);
+    $('guild-settings-layer').addEventListener('click', (event) => {
+      if (event.target === $('guild-settings-layer')) closeGuildSettings();
+    });
+    $('gs-nav').addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-gs-tab]');
+      if (tab) setGsTab(tab.dataset.gsTab);
+    });
+    $('gs-content').addEventListener('click', (event) => {
+      const button = event.target.closest('[data-gs-act]');
+      if (button) handleGsAction(button);
+    });
+    $('gs-content').addEventListener('input', (event) => {
+      if (event.target.id !== 'gs-member-filter') return;
+      S.gs.memberFilter = event.target.value;
+      refreshMemberList();
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        if (S.profile) closePopout();
+        if (S.settingsOpen) closeSettings();
+        if (S.gs.open) closeGuildSettings();
+      }
+    });
+    document.addEventListener('contextmenu', (event) => {
+      if (!event.target.closest('input, textarea')) event.preventDefault();
+    });
+  }
+
+  bindEvents();
+  renderAll();
+
+  // ------------------------------------------------------------------
+  // Modo de demonstração (apenas fora do aplicativo; dados fictícios)
+  // ------------------------------------------------------------------
+  const Demo = (function () {
+    const ME = { id: '900000000000000001', username: 'botdemo', globalName: 'Bot Demo', avatar: null, banner: null, bot: true };
+    const GUILD = { id: '800000000000000001', name: 'Servidor de Exemplo', icon: null };
+    const GUILD2 = { id: '800000000000000002', name: 'Estúdio Pixel', icon: null };
+    const CHANNELS = [
+      { id: '700000000000000001', name: 'INFORMAÇÕES', type: 4, parentId: null, position: 0 },
+      { id: '700000000000000002', name: 'avisos', type: 5, parentId: '700000000000000001', position: 0 },
+      { id: '700000000000000003', name: 'regras', type: 0, parentId: '700000000000000001', position: 1 },
+      { id: '700000000000000004', name: 'geral', type: 0, parentId: null, position: 0 },
+      { id: '700000000000000005', name: 'ideias', type: 0, parentId: null, position: 1 },
+      { id: '700000000000000006', name: 'TEXTO EXTRA', type: 4, parentId: null, position: 1 },
+      { id: '700000000000000007', name: 'Sala de voz', type: 2, parentId: '700000000000000008', position: 0 },
+      { id: '700000000000000009', name: 'Jogos', type: 2, parentId: '700000000000000008', position: 1 },
+      { id: '700000000000000008', name: 'VOZ', type: 4, parentId: null, position: 2 },
+    ];
+    const ROLES = [
+      { id: '800000000000000001', name: '@everyone', color: 0, position: 0, managed: false, hoist: false },
+      { id: '600000000000000001', name: 'Moderação', color: 0x57f287, position: 3, managed: false, hoist: true },
+      { id: '600000000000000002', name: 'Artistas', color: 0xeb459e, position: 2, managed: false, hoist: true },
+    ];
+    const MEMBERS = [
+      ['100000000000000001', 'Ana Lima', ['600000000000000001'], 'online'],
+      ['100000000000000002', 'Bruno Costa', ['600000000000000002'], 'idle'],
+      ['100000000000000003', 'Carla Souza', ['600000000000000002'], 'online'],
+      ['100000000000000004', 'Diego Alves', [], 'online'],
+      ['100000000000000005', 'Elisa Rocha', [], 'dnd'],
+      ['100000000000000006', 'Fábio Mota', [], 'offline'],
+      ['100000000000000007', 'Gabi Nunes', [], 'offline'],
+      ['100000000000000008', 'Hugo Dias', ['600000000000000001'], 'offline'],
+    ];
+    const names = (id) => { const m = MEMBERS.find((x) => x[0] === id); return m ? m[1] : 'Usuário'; };
+    const author = (id) => ({ id, username: names(id).toLowerCase().replace(/\s/g, ''), globalName: names(id), avatar: null, bot: false });
+    const img = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="270"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a5a"/><stop offset="1" stop-color="#3b2f6b"/></linearGradient></defs><rect width="480" height="270" fill="url(#g)"/><circle cx="380" cy="80" r="46" fill="#ffd166" opacity=".9"/><path d="M0 220 L120 130 L220 200 L330 120 L480 230 L480 270 L0 270Z" fill="#1e1f22" opacity=".7"/><text x="24" y="50" font-family="Arial" font-size="26" fill="#fff">Captura de exemplo</text></svg>');
+    const now = Date.now();
+    const at = (minutesAgo) => new Date(now - minutesAgo * 60000).toISOString();
+    const MESSAGES = [
+      { id: '500000000000000001', channelId: '700000000000000004', guildId: GUILD.id, content: 'Bom dia, pessoal! Quem vai na call hoje à noite?', timestamp: at(260), author: author('100000000000000001'), attachments: [] },
+      { id: '500000000000000002', channelId: '700000000000000004', guildId: GUILD.id, content: 'Eu vou! Só preciso terminar uma coisa antes.', timestamp: at(258), author: author('100000000000000002'), attachments: [] },
+      { id: '500000000000000003', channelId: '700000000000000004', guildId: GUILD.id, content: 'Bora. Vou fazer **pizza** pra quem chegar primeiro, combinado? Lembrem de olhar o canal de #avisos.', timestamp: at(250), author: author('100000000000000003'), attachments: [] },
+      { id: '500000000000000004', channelId: '700000000000000004', guildId: GUILD.id, content: 'Segue a captura do projeto que estou testando:', timestamp: at(240), author: author('100000000000000004'), attachments: [{ id: '1', filename: 'captura.png', url: img, contentType: 'image/png', size: 2048 }] },
+      { id: '500000000000000005', channelId: '700000000000000004', guildId: GUILD.id, content: 'Ficou ótimo! O link é https://exemplo.com/projeto', timestamp: at(238), author: author('100000000000000005'), attachments: [] },
+      { id: '500000000000000006', channelId: '700000000000000004', guildId: GUILD.id, content: '```\nfn main() {\n    println!("olá");\n}\n```', timestamp: at(60), author: author('100000000000000001'), attachments: [] },
+      { id: '500000000000000007', channelId: '700000000000000004', guildId: GUILD.id, content: 'Marcando o <@100000000000000002> pra ver se ele topa.', timestamp: at(30), author: author('100000000000000003'), attachments: [] },
+      { id: '500000000000000008', channelId: '700000000000000004', guildId: GUILD.id, content: 'Topo sim! Já estou com o microfone pronto.', timestamp: at(29), author: author('100000000000000002'), attachments: [] },
+      { id: '500000000000000009', channelId: '700000000000000004', guildId: GUILD.id, content: 'Planilha de roteiro: `roteiro-final.pdf`', timestamp: at(4), author: author('100000000000000004'), attachments: [{ id: '2', filename: 'roteiro-final.pdf', url: 'https://exemplo.com/roteiro-final.pdf', contentType: 'application/pdf', size: 482000 }] },
+      { id: '500000000000000010', channelId: '700000000000000004', guildId: GUILD.id, content: 'Estou no servidor agora. Até mais tarde!', timestamp: at(1), author: author('100000000000000005'), attachments: [] },
+    ];
+    const WEBHOOK_AUTHOR = { id: '950000000000000001', username: 'Lorita', globalName: 'Lorita', avatar: null, bot: true };
+    const JOIN = { id: '500000000000000011', channelId: '700000000000000004', guildId: GUILD.id, type: 7, flags: 0, content: '', timestamp: at(45), author: author('100000000000000008'), attachments: [], embeds: [], stickerItems: [], components: [] };
+    const WELCOME = { id: '500000000000000012', channelId: '700000000000000004', guildId: GUILD.id, type: 0, flags: 0, webhookId: '960000000000000001', content: '', timestamp: at(44), author: WEBHOOK_AUTHOR, attachments: [], stickerItems: [], components: [
+      { type: 1, components: [{ type: 2, style: 5, label: 'Ver regras', url: 'https://exemplo.com/regras' }, { type: 2, style: 1, label: 'Apresentar-se' }] },
+    ], embeds: [
+      { type: 'rich', title: 'Bem-vindo(a) ao servidor!', description: 'Olá, <@100000000000000008>! Leia as **regras** e apresente-se em #geral.', color: 0x5865f2, thumbnail: { url: 'https://exemplo.com/logo.png' }, fields: [{ name: 'Membros', value: '142', inline: true }, { name: 'Canal de voz', value: 'Sala de voz', inline: true }], footer: { text: 'Mensagem automática' }, timestamp: at(44) },
+    ] };
+    const GIF_MSG = { id: '500000000000000013', channelId: '700000000000000004', guildId: GUILD.id, type: 0, flags: 0, content: 'https://tenor.com/view/exemplo', timestamp: at(20), author: author('100000000000000003'), attachments: [], stickerItems: [{ id: '880000000000000001', name: 'Joinha', format_type: 4 }], components: [], embeds: [
+      { type: 'image', url: 'https://tenor.com/view/exemplo', image: { url: img } },
+    ] };
+    const VOICE_MSG = { id: '500000000000000014', channelId: '700000000000000004', guildId: GUILD.id, type: 0, flags: 8192, content: '', timestamp: at(15), author: author('100000000000000002'), embeds: [], stickerItems: [], components: [], attachments: [{ id: '3', filename: 'voice-message.ogg', url: 'https://exemplo.com/voice.ogg', contentType: 'audio/ogg', size: 22000, durationSecs: 12.4, waveform: 'AAAAAAAAAAAAAAAAAAAAAAAAAAACAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==' }] };
+    const VIDEO_MSG = { id: '500000000000000015', channelId: '700000000000000004', guildId: GUILD.id, type: 0, flags: 0, content: 'Gravei um clipe rápido', timestamp: at(12), author: author('100000000000000005'), embeds: [], stickerItems: [], components: [], attachments: [{ id: '4', filename: 'clipe.mp4', url: 'https://exemplo.com/clipe.mp4', contentType: 'video/mp4', size: 5400000 }] };
+    MESSAGES.splice(5, 0, JOIN, WELCOME, GIF_MSG, VOICE_MSG, VIDEO_MSG);
+    const DMS = [
+      { id: '400000000000000001', type: 1, name: null, lastMessageId: null, recipients: [{ id: '100000000000000002', username: 'bruno', globalName: 'Bruno Costa', avatar: null, bot: false }] },
+      { id: '400000000000000002', type: 1, name: null, lastMessageId: null, recipients: [{ id: '100000000000000003', username: 'carla', globalName: 'Carla Souza', avatar: null, bot: false }] },
+    ];
+    const DM_MESSAGES = [
+      { id: '600100000000000001', channelId: '400000000000000001', guildId: null, content: 'Oi! Você consegue me mandar o arquivo de novo?', timestamp: at(90), author: author('100000000000000002'), attachments: [] },
+    ];
+    const DEMO_VOICE = [
+      ['100000000000000001', '700000000000000007'],
+      ['100000000000000003', '700000000000000007'],
+    ];
+
+    function emit(event, delay) {
+      setTimeout(() => onBackend(event), delay || 20);
+    }
+
+    function membersPayload(guildId) {
+      const members = MEMBERS.map(([userId, name, roles]) => ({ userId, name, avatar: null, roles, bot: false, status: '' }));
+      const presences = MEMBERS.map(([userId, , , status]) => [userId, status]);
+      return { guildId, members, presences };
+    }
+
+    function handle(message) {
+      switch (message.type) {
+        case 'ready':
+          break;
+        case 'connect':
+          emit({ kind: 'connected', data: ME });
+          emit({ kind: 'gatewayPhase', data: 'connecting' }, 40);
+          emit({ kind: 'guildUpsert', data: GUILD }, 80);
+          emit({ kind: 'guildUpsert', data: GUILD2 }, 90);
+          emit({ kind: 'gatewayPhase', data: { online: { messageContent: !new URLSearchParams(window.location.search).get('nocontent') } } }, 120);
+          emit({ kind: 'dmsLoaded', data: DMS }, 140);
+          if (new URLSearchParams(window.location.search).get('voice')) {
+            emit({ kind: 'voiceStatus', data: { channelId: '700000000000000007', connected: true, text: 'Voz conectada' } }, 200);
+            DEMO_VOICE.forEach(([userId, channelId], i) => emit({ kind: 'voiceStateChanged', data: { userId, channelId, name: names(userId) } }, 210 + i * 5));
+          }
+          break;
+        case 'loadChannels':
+          emit({ kind: 'channelsLoaded', data: CHANNELS });
+          break;
+        case 'loadRoles':
+          emit({ kind: 'rolesLoaded', data: { guildId: message.guildId, roles: ROLES } });
+          emit({ kind: 'membersChunk', data: membersPayload(message.guildId) }, 40);
+          break;
+        case 'loadMessages': {
+          const list = message.channelId.startsWith('4') ? DM_MESSAGES : MESSAGES;
+          if (message.before) emit({ kind: 'olderMessagesLoaded', data: [] });
+          else emit({ kind: 'messagesLoaded', data: list.filter((m) => m.channelId === message.channelId) });
+          break;
+        }
+        case 'loadDms':
+          emit({ kind: 'dmsLoaded', data: DMS });
+          break;
+        case 'fetchProfile': {
+          const member = MEMBERS.find((m) => m[0] === message.userId);
+          emit({ kind: 'profileLoaded', data: { user: { id: message.userId, username: member ? member[1].toLowerCase().replace(/\s/g, '') : 'usuario', globalName: member ? member[1] : null, avatar: null, banner: null, bot: false } } });
+          break;
+        }
+        case 'loadAccess': {
+          const params = new URLSearchParams(window.location.search);
+          const full = !params.get('noadmin');
+          const access = {
+            administrator: full, manageGuild: full, manageChannels: true, manageRoles: full,
+            manageNicknames: full, kickMembers: full, banMembers: full, moderateMembers: full,
+          };
+          emit({ kind: 'guildAccess', data: { guildId: message.guildId, access } });
+          break;
+        }
+        case 'admin':
+          if (message.action.action === 'loadBans') {
+            emit({ kind: 'guildBans', data: { guildId: message.guildId, bans: [{ userId: '100000000000000009', name: 'Spammer', reason: 'Spam de links' }] } });
+          } else {
+            emit({ kind: 'adminDone', data: { guildId: message.guildId, message: '(demo) Ação simulada: ' + message.action.action } });
+          }
+          break;
+        case 'pickGuildIcon':
+          emit({ kind: 'adminDone', data: { guildId: message.guildId, message: '(demo) Ícone do servidor trocado' } });
+          break;
+        case 'openDm':
+          emit({ kind: 'dmOpened', data: DMS[0] });
+          break;
+        case 'joinVoice':
+          emit({ kind: 'voiceStatus', data: { channelId: message.channelId, connected: false, text: 'Entrando no canal de voz…' } });
+          emit({ kind: 'voiceStatus', data: { channelId: message.channelId, connected: true, text: 'Voz conectada' } }, 300);
+          break;
+        case 'leaveVoice':
+          emit({ kind: 'voiceStatus', data: { channelId: null, connected: false, text: 'Saiu do canal de voz' } });
+          break;
+        case 'openSettings':
+          emit({ kind: 'devices', data: { inputs: ['Microfone (USB Audio)', 'Headset (Bluetooth)'], outputs: ['Alto-falantes (Realtek)', 'Headset (USB)'], input: 'Microfone (USB Audio)', output: null } });
+          break;
+        case 'pickDevice':
+          emit({ kind: 'deviceSaved', data: { kind: message.kind, name: message.name } });
+          break;
+        case 'sendMessage': {
+          const sent = { id: String(Date.now()), channelId: message.channelId, guildId: GUILD.id, content: message.content, timestamp: new Date().toISOString(), author: { id: ME.id, username: ME.username, globalName: ME.globalName, avatar: null, bot: true }, attachments: [] };
+          emit({ kind: 'messageSent', data: sent });
+          break;
+        }
+        default:
+          break;
+      }
+    }
+
+    function start() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('login') === '1') return;
+      send({ type: 'connect', token: 'demo', remember: false });
+    }
+
+    return { handle, start };
+  })();
+
+  // Só depois de Demo existir: avisa o Rust que a página está pronta, ou roda a demonstração.
+  if (hasIpc) {
+    send({ type: 'ready' });
+  } else if (window.location.search.indexOf('demo') >= 0) {
+    Demo.start();
+  }
+})();

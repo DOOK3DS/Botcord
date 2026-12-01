@@ -1,0 +1,56 @@
+//! Configurações guardadas no computador. Só contêm escolhas de dispositivo, nunca o token.
+
+use std::{fs, path::PathBuf};
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct AppConfig {
+    /// Nome do microfone escolhido. `None` = padrão do sistema.
+    #[serde(default)]
+    pub input_device: Option<String>,
+    /// Nome da saída de som escolhida. `None` = padrão do sistema.
+    #[serde(default)]
+    pub output_device: Option<String>,
+}
+
+fn config_path() -> Option<PathBuf> {
+    let base = std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(PathBuf::from))?;
+    Some(base.join("Botcord").join("config.json"))
+}
+
+pub fn load() -> AppConfig {
+    config_path()
+        .and_then(|path| fs::read_to_string(path).ok())
+        .and_then(|text| serde_json::from_str(&text).ok())
+        .unwrap_or_default()
+}
+
+pub fn save(config: &AppConfig) {
+    let Some(path) = config_path() else { return };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(text) = serde_json::to_string_pretty(config) {
+        let _ = fs::write(path, text);
+    }
+}
+
+/// Acrescenta uma linha ao `voz.log` na pasta de configuração, para diagnosticar a voz.
+/// Nunca recebe token; só eventos e códigos de fechamento.
+pub fn log_line(message: &str) {
+    use std::io::Write;
+    let Some(path) = config_path().and_then(|p| p.parent().map(|dir| dir.join("voz.log"))) else { return };
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    if let Ok(mut file) = fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(file, "[{stamp}] {message}");
+    }
+}

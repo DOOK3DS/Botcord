@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Botcord</title>
+  <style>/*__CSS__*/</style>
+</head>
+<body>
+  <!-- Tela de login -->
+  <section id="login" class="login hidden">
+    <div class="login-card">
+      <div class="login-logo" id="login-logo"></div>
+      <h1>Bem-vindo de volta!</h1>
+      <p>Entre com o token do seu bot. Use somente o token criado no Developer Portal.</p>
+      <label class="field-label" for="token-input">Token do bot</label>
+      <input id="token-input" class="field" type="password" autocomplete="off" spellcheck="false" placeholder="Cole o token aqui">
+      <label class="check"><input type="checkbox" id="remember" checked><span>Lembrar neste computador</span></label>
+      <button id="connect-btn" class="btn-primary" type="button">Entrar</button>
+      <div id="login-status" class="login-status"></div>
+    </div>
+  </section>
+
+  <!-- Aplicativo principal -->
+  <div id="app" class="app hidden">
+    <nav class="guilds" id="guilds">
+      <button class="guild home" id="home-btn" type="button" title="Mensagens diretas"></button>
+      <div class="guild-sep"></div>
+      <div id="guild-list" class="guild-list"></div>
+    </nav>
+
+    <aside class="sidebar" id="sidebar">
+      <header class="sidebar-header" id="sidebar-header">
+        <span id="sidebar-title">Servidor</span>
+        <span id="sidebar-chevron"></span>
+      </header>
+      <div class="dm-search hidden" id="dm-search">
+        <input id="dm-input" type="text" placeholder="Encontrar ou iniciar uma conversa" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="sidebar-list" id="sidebar-list"></div>
+      <div class="voice-panel hidden" id="voice-panel">
+        <div class="voice-text">
+          <div class="voice-title" id="voice-title">Voz conectada</div>
+          <div class="voice-sub" id="voice-sub"></div>
+        </div>
+        <button class="voice-leave" id="voice-leave" type="button" title="Desconectar"></button>
+      </div>
+      <div class="user-panel">
+        <button class="user-id" id="me-card" type="button" title="Perfil do bot">
+          <div class="avatar" id="me-avatar"></div>
+          <div class="user-meta">
+            <div class="user-name" id="me-name">Bot</div>
+            <div class="user-sub" id="me-sub">Desconectado</div>
+          </div>
+        </button>
+        <button class="icon-btn" id="mute-btn" type="button" title="Desativar microfone"></button>
+        <button class="icon-btn" id="deafen-btn" type="button" title="Silenciar saída de áudio"></button>
+        <button class="icon-btn" id="settings-btn" type="button" title="Configurações de voz"></button>
+      </div>
+    </aside>
+
+    <main class="chat" id="chat">
+      <header class="chat-header" id="chat-header">
+        <div class="title" id="chat-title"><span>Selecione um canal</span></div>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="members-btn" type="button" title="Mostrar lista de membros"></button>
+        <div class="search">
+          <span id="search-icon"></span>
+          <input id="search-input" type="text" placeholder="Pesquisar" autocomplete="off" spellcheck="false">
+        </div>
+      </header>
+      <div class="notice hidden" id="notice"></div>
+      <div class="messages-wrap">
+        <div class="messages" id="messages"></div>
+      </div>
+      <form class="composer" id="composer">
+        <div class="composer-box">
+          <button class="plus" id="attach-btn" type="button" title="Enviar arquivo"></button>
+          <textarea id="composer-input" rows="1" placeholder="Selecione um canal" disabled></textarea>
+        </div>
+      </form>
+    </main>
+
+    <aside class="members hidden" id="members"></aside>
+  </div>
+
+  <!-- Cartão de perfil -->
+  <div class="popout-layer hidden" id="popout-layer">
+    <div class="popout" id="popout"></div>
+  </div>
+
+  <!-- Configurações de voz -->
+  <div class="modal-overlay hidden" id="settings-layer">
+    <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <button class="close" id="settings-close" type="button" title="Fechar (Esc)"></button>
+      <h2 id="settings-title">Configurações de voz</h2>
+      <div class="group-label">Microfone (entrada)</div>
+      <div id="input-list"></div>
+      <div class="group-label">Saída de áudio</div>
+      <div id="output-list"></div>
+      <div class="modal-foot">A escolha é salva e entra em vigor na próxima conexão de voz.</div>
+    </div>
+  </div>
+
+  <!-- Configurações do servidor: só as áreas que o bot pode administrar -->
+  <div class="gs-layer hidden" id="guild-settings-layer">
+    <div class="gs-modal" role="dialog" aria-modal="true" aria-label="Configurações do servidor">
+      <nav class="gs-nav" id="gs-nav"></nav>
+      <section class="gs-main">
+        <button class="gs-close" id="gs-close" type="button" title="Fechar (Esc)"></button>
+        <div id="gs-content"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>/*__JS__*/</script>
+</body>
+</html>
