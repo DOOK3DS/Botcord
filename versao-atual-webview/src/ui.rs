@@ -54,6 +54,7 @@ enum WebMessage {
     JoinVoice { guild_id: String, channel_id: String },
     LeaveVoice { guild_id: String },
     SetSelfState { muted: bool, deafened: bool },
+    SetPresence { status: String },
     LoadDms,
     OpenDm { recipient_id: String },
     OpenSettings,
@@ -185,6 +186,9 @@ impl Shell {
             WebMessage::LeaveVoice { guild_id } => self.send(UiCommand::LeaveVoice { guild_id }),
             WebMessage::SetSelfState { muted, deafened } => {
                 self.send(UiCommand::SetSelfState { muted, deafened });
+            }
+            WebMessage::SetPresence { status } => {
+                self.send(UiCommand::SetPresence { status });
             }
             WebMessage::LoadDms => self.with_token(|token| self.send(UiCommand::LoadDms { token })),
             WebMessage::OpenDm { recipient_id } => self.with_token(|token| {

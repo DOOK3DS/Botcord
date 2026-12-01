@@ -72,6 +72,8 @@ const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(15);
 pub struct SelfState {
     pub muted: AtomicBool,
     pub deafened: AtomicBool,
+    /// Status de presença do bot (online, idle, dnd, invisible). Vazio significa online.
+    pub presence: std::sync::Mutex<String>,
 }
 
 /// Dados recebidos pelo Gateway principal e as escolhas de áudio.

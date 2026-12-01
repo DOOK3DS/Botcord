@@ -156,6 +156,7 @@
     voice: null, // { channelId, guildId, connected, text }
     muted: false,
     deafened: false,
+    presence: 'online', // online | idle | dnd | invisible
     collapsed: new Set(),
     membersOpen: true,
     search: '',
@@ -167,6 +168,7 @@
     gs: { open: false, guildId: null, tab: 'overview', confirm: null, openMember: null, memberFilter: '', bans: null },
   };
 
+  const PRESENCE_TEXT = { online: 'Online', idle: 'Ausente', dnd: 'Não perturbe', invisible: 'Invisível' };
   const PHASE_TEXT = {
     idle: 'Desconectado',
     connecting: 'Conectando…',
@@ -366,6 +368,12 @@
       if (S.profile && S.profile.isMe) renderProfile();
       toast('Perfil do bot atualizado.');
     },
+    presenceChanged(data) {
+      if (PRESENCE_TEXT[data.status]) {
+        S.presence = data.status;
+        renderUserPanel();
+      }
+    },
     voiceStatus(data) {
       if (data.connected) {
         S.voice = { channelId: data.channelId, guildId: (S.voice && S.voice.guildId) || S.selectedGuild, connected: true, text: data.text };
@@ -545,6 +553,18 @@
     S.voice = { channelId, guildId: S.selectedGuild, connected: false, text: 'Conectando ao canal de voz…' };
     send({ type: 'joinVoice', guildId: S.selectedGuild, channelId });
     renderAll();
+  }
+
+  function setPresence(status) {
+    if (!PRESENCE_TEXT[status]) return;
+    S.presence = status;
+    send({ type: 'setPresence', status });
+    renderUserPanel();
+  }
+
+  function toggleStatusMenu(force) {
+    const menu = $('status-menu');
+    menu.hidden = typeof force === 'boolean' ? !force : !menu.hidden;
   }
 
   function toggleMute() {
@@ -1187,7 +1207,13 @@
     if (!me) return;
     $('me-avatar').outerHTML = avatarHtml(me.id, displayName(me), me.avatar, S.online ? 'online' : 'offline').replace('<div class="avatar ', '<div id="me-avatar" class="avatar ');
     $('me-name').textContent = displayName(me);
-    $('me-sub').textContent = S.online ? 'Online' : (PHASE_TEXT[S.phase] || 'Desconectado');
+    $('me-sub').textContent = S.online ? PRESENCE_TEXT[S.presence] : (PHASE_TEXT[S.phase] || 'Desconectado');
+    const statusBtn = $('status-btn');
+    statusBtn.innerHTML = `<span class="pres-dot ${S.presence}"></span>`;
+    statusBtn.title = `Status: ${PRESENCE_TEXT[S.presence]}`;
+    document.querySelectorAll('.status-option').forEach((option) => {
+      option.classList.toggle('active', option.dataset.status === S.presence);
+    });
     const mute = $('mute-btn');
     mute.innerHTML = ICON.mic;
     mute.classList.toggle('off', S.muted);
@@ -1646,6 +1672,20 @@
       if (S.me) openPopout(S.me.id, window.innerWidth - 300, window.innerHeight - 120);
     });
     $('mute-btn').addEventListener('click', toggleMute);
+    $('status-btn').addEventListener('click', (event) => {
+      event.stopPropagation();
+      toggleStatusMenu();
+    });
+    document.querySelectorAll('.status-option').forEach((option) => {
+      option.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setPresence(option.dataset.status);
+        toggleStatusMenu(false);
+      });
+    });
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('#status-menu') && !event.target.closest('#status-btn')) toggleStatusMenu(false);
+    });
     $('deafen-btn').addEventListener('click', toggleDeafen);
     $('settings-btn').addEventListener('click', openSettings);
 

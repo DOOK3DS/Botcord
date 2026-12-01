@@ -25,6 +25,8 @@ pub enum UiCommand {
     JoinVoice { guild_id: String, channel_id: String, input_device: Option<String>, output_device: Option<String> },
     LeaveVoice { guild_id: String },
     SetSelfState { muted: bool, deafened: bool },
+    /// Muda o status do bot: online, idle (ausente), dnd (não perturbe) ou invisible.
+    SetPresence { status: String },
     LoadDms { token: String },
     OpenDm { token: String, recipient_id: String },
     /// Perfil completo de um usuário (avatar, banner, nome global).
@@ -64,6 +66,8 @@ pub enum UiEvent {
     ProfileLoaded { user: DiscordUser },
     ProfileUpdated { user: DiscordUser, is_banner: bool },
     VoiceStatus { channel_id: Option<String>, connected: bool, text: String },
+    /// Status de presença confirmado pelo Gateway (também usado na reconexão).
+    PresenceChanged { status: String },
     VoiceStateChanged { user_id: String, channel_id: Option<String>, name: Option<String> },
     RolesLoaded { guild_id: String, roles: Vec<Role> },
     MembersChunk { guild_id: String, members: Vec<Member>, presences: Vec<(String, String)> },

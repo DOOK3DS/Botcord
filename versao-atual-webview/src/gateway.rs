@@ -67,6 +67,25 @@ pub enum GatewayCommand {
         muted: bool,
         deafened: bool,
     },
+    SetPresence {
+        status: String,
+    },
+}
+
+/// Status aceitos pelo Discord para o próprio bot.
+pub const PRESENCE_STATUSES: [&str; 4] = ["online", "idle", "dnd", "invisible"];
+
+/// Status atual guardado no estado compartilhado; vazio equivale a online.
+fn current_presence(self_state: &SelfState) -> String {
+    match self_state.presence.lock() {
+        Ok(value) if !value.is_empty() => value.clone(),
+        _ => "online".to_owned(),
+    }
+}
+
+/// Corpo de presença usado no IDENTIFY (op 2) e na atualização (op 3).
+fn presence_body(status: &str) -> Value {
+    json!({ "since": Value::Null, "activities": [], "status": status, "afk": status == "idle" })
 }
 
 /// Intents privilegiados são opcionais. Se o Discord recusar com 4014, o app desce
@@ -358,7 +377,8 @@ async fn connect_and_listen(
                 "browser": "Botcord",
                 "device": "Botcord"
             },
-            "large_threshold": 50
+            "large_threshold": 50,
+            "presence": presence_body(&current_presence(self_state))
         }
     });
     socket
@@ -406,6 +426,17 @@ async fn connect_and_listen(
                             connected: false,
                             text: "Saindo do canal de voz…".to_owned(),
                         });
+                    }
+                    Some(GatewayCommand::SetPresence { status }) => {
+                        if PRESENCE_STATUSES.contains(&status.as_str()) {
+                            if let Ok(mut stored) = self_state.presence.lock() {
+                                *stored = status.clone();
+                            }
+                            let payload = json!({ "op": 3, "d": presence_body(&status) });
+                            socket.send(Message::Text(payload.to_string().into())).await
+                                .context("não foi possível atualizar o status do bot")?;
+                            let _ = events.send(UiEvent::PresenceChanged { status });
+                        }
                     }
                     Some(GatewayCommand::SetSelfState { muted, deafened }) => {
                         self_state.muted.store(muted, Ordering::Relaxed);

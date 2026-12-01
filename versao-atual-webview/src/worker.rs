@@ -95,6 +95,11 @@ pub fn spawn(
                             let _ = tx.send(GatewayCommand::SetSelfState { muted, deafened });
                         }
                     }
+                    UiCommand::SetPresence { status } => {
+                        if let Some(tx) = &gateway_commands {
+                            let _ = tx.send(GatewayCommand::SetPresence { status });
+                        }
+                    }
                     UiCommand::LeaveVoice { guild_id } => {
                         if let Some(tx) = &gateway_commands {
                             let _ = tx.send(GatewayCommand::VoiceLeave { guild_id });
@@ -243,7 +248,8 @@ pub fn spawn(
                                 UiCommand::Connect { .. }
                                 | UiCommand::JoinVoice { .. }
                                 | UiCommand::LeaveVoice { .. }
-                                | UiCommand::SetSelfState { .. } => Ok(()),
+                                | UiCommand::SetSelfState { .. }
+                                | UiCommand::SetPresence { .. } => Ok(()),
                             };
                             if let Err(error) = result {
                                 let _ = events.send(UiEvent::Error(format!("{error:#}")));

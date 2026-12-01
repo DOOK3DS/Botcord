@@ -1,18 +1,22 @@
-# Etapa 13 — Volta para a interface WebView (0.3.6)
+# Alterações desta versão — 0.3.7
 
-Decisão: a interface GPUI foi abandonada e o projeto volta a usar WebView (WebView2 no Windows),
-que era a versão mais estável. As etapas 06 a 12 (GPUI) permanecem no histórico.
+## Status do bot (online, ausente, não perturbe, invisível)
 
-## Origem
-- Código copiado da pasta de trabalho WebView (`scratchpad/v9`), a mesma que serviu de referência
-  de design aprovado (`ui/web/app.css`, `app.js`, `index.html`).
-- Versão do Cargo ajustada para 0.3.6 para manter a ordem do histórico. Nenhuma outra linha foi alterada.
-- Compila sem erros (`cargo build`, debug).
+**O que o usuário vê**
+- Um botão com um pontinho colorido no painel do bot, ao lado do microfone.
+- Ao clicar, abre um menu com quatro opções: Online, Ausente, Não perturbe e Invisível.
+- A opção escolhida aparece embaixo do nome do bot e no pontinho.
 
-## Observação sobre a etapa 05
-- A pasta `historico/05-webview-0.3.0` não compila: o `src/ui.rs` mistura código Slint que não tem
-  dependência no `Cargo.toml`. Por isso a base escolhida foi a versão WebView de `v9`.
+**Como funciona (lado do Rust)**
+- A interface envia `setPresence` com o status escolhido (`ui.rs`).
+- O comando passa pelo `worker.rs` até o Gateway (`GatewayCommand::SetPresence`).
+- O Gateway valida o status, envia a atualização de presença (opcode 3) e confirma com o evento `presenceChanged`.
+- O status fica guardado no estado compartilhado (`SelfState.presence`), então continua valendo quando o app reconecta, porque é enviado também no IDENTIFY.
 
-## Pendente
-- Não testado com o bot real no Windows nesta etapa.
-- As correções feitas no GPUI (lista de membros por servidor, diagnóstico do voz.log) não estão nesta versão.
+**O que não mudou**
+- Mute, ensurdecer, entrada e saída de voz, lista de servidores, mensagens, membros, perfil e configurações continuam como estavam.
+
+## Verificação
+- `cargo check` passa.
+- JavaScript da interface verificado com análise de sintaxe.
+- Ainda não testado com o bot real no Discord.
