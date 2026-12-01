@@ -1,22 +1,21 @@
-# Alterações desta versão — 0.3.7
+# Alterações desta versão — 0.3.8
 
-## Status do bot (online, ausente, não perturbe, invisível)
+## Ajuste de foto e banner do bot
+- Ao escolher **Trocar foto** ou **Trocar banner**, abre uma tela para ajustar a imagem antes de enviar.
+- Arraste a imagem para posicionar e use o zoom (de 100% a 400%), com botões **−** e **+** ou a barra.
+- A foto aparece em círculo, como no Discord. O banner aparece na proporção do banner final.
+- **Salvar** envia o recorte: foto em 512×512 e banner em 960×340. **Cancelar** descarta a escolha.
+- Tecla **Esc** fecha a tela de ajuste.
 
-**O que o usuário vê**
-- Um botão com um pontinho colorido no painel do bot, ao lado do microfone.
-- Ao clicar, abre um menu com quatro opções: Online, Ausente, Não perturbe e Invisível.
-- A opção escolhida aparece embaixo do nome do bot e no pontinho.
+## Como funciona
+- Rust (`ui.rs`): lê a imagem escolhida e envia para a tela; ao salvar, recebe o recorte em PNG, grava um arquivo temporário e envia ao Discord pelo mesmo caminho de antes.
+- Interface (`app.js`): mostra a pré-visualização e calcula o recorte com as mesmas contas do editor GPUI (`image_edit.rs`).
+- Limites: imagem original de até 10 MB; formatos PNG, JPG, GIF e WEBP.
 
-**Como funciona (lado do Rust)**
-- A interface envia `setPresence` com o status escolhido (`ui.rs`).
-- O comando passa pelo `worker.rs` até o Gateway (`GatewayCommand::SetPresence`).
-- O Gateway valida o status, envia a atualização de presença (opcode 3) e confirma com o evento `presenceChanged`.
-- O status fica guardado no estado compartilhado (`SelfState.presence`), então continua valendo quando o app reconecta, porque é enviado também no IDENTIFY.
-
-**O que não mudou**
-- Mute, ensurdecer, entrada e saída de voz, lista de servidores, mensagens, membros, perfil e configurações continuam como estavam.
+## O que não mudou
+- Troca de nome do bot, status (online, ausente, não perturbe, invisível), voz, servidores, mensagens e membros.
 
 ## Verificação
 - `cargo check` passa.
-- JavaScript da interface verificado com análise de sintaxe.
-- Ainda não testado com o bot real no Discord.
+- Tela de ajuste testada no navegador com uma imagem de exemplo: abre, aplica zoom, sem erros de JavaScript.
+- Ainda não testado com o Discord real nem o envio do recorte ao servidor.

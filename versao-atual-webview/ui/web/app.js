@@ -368,6 +368,9 @@
       if (S.profile && S.profile.isMe) renderProfile();
       toast('Perfil do bot atualizado.');
     },
+    profileImagePicked(data) {
+      openImageEditor(data.kind, data.dataUri);
+    },
     presenceChanged(data) {
       if (PRESENCE_TEXT[data.status]) {
         S.presence = data.status;
@@ -553,6 +556,104 @@
     S.voice = { channelId, guildId: S.selectedGuild, connected: false, text: 'Conectando ao canal de voz…' };
     send({ type: 'joinVoice', guildId: S.selectedGuild, channelId });
     renderAll();
+  }
+
+  // Ajuste de foto e banner: a imagem se move dentro da área e tem zoom, como no Discord.
+  // As contas (escala, deslocamento e recorte) são as mesmas do Rust (image_edit.rs).
+  const IMAGE_FRAME = { avatar: [240, 240], banner: [400, 142] };
+  const IMAGE_OUTPUT = { avatar: [512, 512], banner: [960, 340] };
+  const EDITOR = { kind: null, img: null, natural: [1, 1], zoom: 1, offset: [0, 0], drag: null };
+
+  function editorScale() {
+    const [fw, fh] = IMAGE_FRAME[EDITOR.kind];
+    const [nw, nh] = EDITOR.natural;
+    return Math.max(fw / nw, fh / nh) * EDITOR.zoom;
+  }
+
+  function editorDisplayed() {
+    const scale = editorScale();
+    return [EDITOR.natural[0] * scale, EDITOR.natural[1] * scale];
+  }
+
+  function clampEditorOffset(ox, oy) {
+    const [fw, fh] = IMAGE_FRAME[EDITOR.kind];
+    const [dw, dh] = editorDisplayed();
+    const limitX = Math.max(0, dw - fw) / 2;
+    const limitY = Math.max(0, dh - fh) / 2;
+    return [Math.min(limitX, Math.max(-limitX, ox)), Math.min(limitY, Math.max(-limitY, oy))];
+  }
+
+  function setEditorZoom(zoom) {
+    EDITOR.zoom = Math.min(4, Math.max(1, zoom));
+    EDITOR.offset = clampEditorOffset(EDITOR.offset[0], EDITOR.offset[1]);
+    renderImageEditor();
+  }
+
+  function renderImageEditor() {
+    const [fw, fh] = IMAGE_FRAME[EDITOR.kind];
+    const [dw, dh] = editorDisplayed();
+    const img = $('image-src');
+    img.style.width = dw + 'px';
+    img.style.height = dh + 'px';
+    img.style.left = (fw - dw) / 2 + EDITOR.offset[0] + 'px';
+    img.style.top = (fh - dh) / 2 + EDITOR.offset[1] + 'px';
+    $('image-zoom').value = EDITOR.zoom;
+    $('image-zoom-label').textContent = `Zoom ${Math.round(EDITOR.zoom * 100)}%`;
+  }
+
+  function openImageEditor(kind, dataUri) {
+    if (!IMAGE_FRAME[kind]) return;
+    const img = new Image();
+    img.onload = () => {
+      EDITOR.kind = kind;
+      EDITOR.img = img;
+      EDITOR.natural = [img.naturalWidth, img.naturalHeight];
+      EDITOR.zoom = 1;
+      EDITOR.offset = [0, 0];
+      const [fw, fh] = IMAGE_FRAME[kind];
+      const frame = $('image-frame');
+      frame.style.width = fw + 'px';
+      frame.style.height = fh + 'px';
+      frame.classList.toggle('round', kind === 'avatar');
+      frame.classList.toggle('wide', kind === 'banner');
+      $('image-src').src = dataUri;
+      $('image-title').textContent = kind === 'avatar' ? 'Ajustar foto do bot' : 'Ajustar banner do bot';
+      $('image-layer').classList.remove('hidden');
+      renderImageEditor();
+    };
+    img.onerror = () => toast('Não consegui abrir essa imagem.');
+    img.src = dataUri;
+  }
+
+  function closeImageEditor() {
+    $('image-layer').classList.add('hidden');
+    EDITOR.kind = null;
+    EDITOR.img = null;
+    EDITOR.drag = null;
+  }
+
+  function saveImageEditor() {
+    if (!EDITOR.img) return;
+    const kind = EDITOR.kind;
+    const [fw, fh] = IMAGE_FRAME[kind];
+    const [ow, oh] = IMAGE_OUTPUT[kind];
+    const scale = editorScale();
+    const [dw, dh] = editorDisplayed();
+    const left = (fw - dw) / 2 + EDITOR.offset[0];
+    const top = (fh - dh) / 2 + EDITOR.offset[1];
+    const sx = Math.max(0, -left / scale);
+    const sy = Math.max(0, -top / scale);
+    const sw = Math.max(1, Math.min(fw / scale, EDITOR.natural[0] - sx));
+    const sh = Math.max(1, Math.min(fh / scale, EDITOR.natural[1] - sy));
+    const canvas = document.createElement('canvas');
+    canvas.width = ow;
+    canvas.height = oh;
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(EDITOR.img, sx, sy, sw, sh, 0, 0, ow, oh);
+    send({ type: 'saveProfileImage', kind, dataUri: canvas.toDataURL('image/png') });
+    closeImageEditor();
+    toast('Enviando imagem…');
   }
 
   function setPresence(status) {
@@ -1688,6 +1789,25 @@
     });
     $('deafen-btn').addEventListener('click', toggleDeafen);
     $('settings-btn').addEventListener('click', openSettings);
+    $('image-close').addEventListener('click', closeImageEditor);
+    $('image-cancel').addEventListener('click', closeImageEditor);
+    $('image-save').addEventListener('click', saveImageEditor);
+    $('image-zoom-in').addEventListener('click', () => setEditorZoom(EDITOR.zoom + 0.25));
+    $('image-zoom-out').addEventListener('click', () => setEditorZoom(EDITOR.zoom - 0.25));
+    $('image-zoom').addEventListener('input', (event) => setEditorZoom(parseFloat(event.target.value)));
+    const frame = $('image-frame');
+    frame.addEventListener('pointerdown', (event) => {
+      EDITOR.drag = { x: event.clientX, y: event.clientY, origin: [...EDITOR.offset] };
+      frame.setPointerCapture(event.pointerId);
+    });
+    frame.addEventListener('pointermove', (event) => {
+      if (!EDITOR.drag) return;
+      const [ox, oy] = EDITOR.drag.origin;
+      EDITOR.offset = clampEditorOffset(ox + event.clientX - EDITOR.drag.x, oy + event.clientY - EDITOR.drag.y);
+      renderImageEditor();
+    });
+    frame.addEventListener('pointerup', () => { EDITOR.drag = null; });
+    frame.addEventListener('pointercancel', () => { EDITOR.drag = null; });
 
     $('members-btn').addEventListener('click', () => {
       S.membersOpen = !S.membersOpen;
@@ -1810,6 +1930,7 @@
         if (S.profile) closePopout();
         if (S.settingsOpen) closeSettings();
         if (S.gs.open) closeGuildSettings();
+        if (!$('image-layer').classList.contains('hidden')) closeImageEditor();
       }
     });
     document.addEventListener('contextmenu', (event) => {

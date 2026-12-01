@@ -46,6 +46,8 @@ enum WebMessage {
     UploadFile { channel_id: String, caption: String },
     UpdateAvatar,
     UpdateBanner,
+    /// Envia o recorte feito na tela (PNG em data URI) para o upload da foto ou do banner.
+    SaveProfileImage { kind: String, data_uri: String },
     UpdateName { name: String },
     FetchProfile { user_id: String },
     LoadAccess { guild_id: String },
@@ -78,6 +80,17 @@ impl Shell {
 
     fn error(&self, message: impl Into<String>) {
         self.emit(json!({ "kind": "error", "data": message.into() }));
+    }
+
+    /// Lê a imagem escolhida e pede à interface que abra o editor de ajuste.
+    fn open_image_for_edit(&self, kind: &str, path: &std::path::Path) {
+        match image_data_uri(path) {
+            Ok(data_uri) => self.emit(json!({
+                "kind": "profileImagePicked",
+                "data": { "kind": kind, "dataUri": data_uri }
+            })),
+            Err(error) => self.error(error),
+        }
     }
 
     fn token(&self) -> Option<String> {
@@ -153,14 +166,21 @@ impl Shell {
                     self.send(UiCommand::UploadFile { token, channel_id, path, caption });
                 }
             }),
-            WebMessage::UpdateAvatar => self.with_token(|token| {
+            WebMessage::UpdateAvatar => self.with_token(|_| {
                 if let Some(path) = pick_image("Escolher foto do bot") {
-                    self.send(UiCommand::UpdateAvatar { token, path });
+                    self.open_image_for_edit("avatar", &path);
                 }
             }),
-            WebMessage::UpdateBanner => self.with_token(|token| {
+            WebMessage::SaveProfileImage { kind, data_uri } => self.with_token(|token| {
+                match save_profile_image(&kind, &data_uri) {
+                    Ok(path) if kind == "avatar" => self.send(UiCommand::UpdateAvatar { token, path }),
+                    Ok(path) => self.send(UiCommand::UpdateBanner { token, path }),
+                    Err(error) => self.error(error),
+                }
+            }),
+            WebMessage::UpdateBanner => self.with_token(|_| {
                 if let Some(path) = pick_image("Escolher banner do bot") {
-                    self.send(UiCommand::UpdateBanner { token, path });
+                    self.open_image_for_edit("banner", &path);
                 }
             }),
             WebMessage::UpdateName { name } => {
@@ -244,6 +264,52 @@ fn pick_image(title: &str) -> Option<std::path::PathBuf> {
         .set_title(title)
         .add_filter("Imagens", &["png", "jpg", "jpeg", "gif", "webp"])
         .pick_file()
+}
+
+/// Limite de tamanho da imagem original escolhida (10 MB).
+const MAX_SOURCE_BYTES: usize = 10 * 1024 * 1024;
+/// Limite do recorte enviado pela tela (8 MB em base64).
+const MAX_CROP_BASE64: usize = 8 * 1024 * 1024;
+
+/// Converte a imagem escolhida em data URI para a tela de ajuste.
+fn image_data_uri(path: &std::path::Path) -> Result<String, String> {
+    use base64::Engine;
+    let mime = match path.extension().and_then(|ext| ext.to_str()).map(|ext| ext.to_ascii_lowercase()).as_deref() {
+        Some("png") => "image/png",
+        Some("jpg") | Some("jpeg") => "image/jpeg",
+        Some("gif") => "image/gif",
+        Some("webp") => "image/webp",
+        _ => return Err("Formato de imagem não suportado. Use PNG, JPG, GIF ou WEBP.".to_owned()),
+    };
+    let bytes = std::fs::read(path).map_err(|error| format!("não foi possível ler a imagem: {error}"))?;
+    if bytes.len() > MAX_SOURCE_BYTES {
+        return Err("A imagem passa de 10 MB. Escolha uma imagem menor.".to_owned());
+    }
+    Ok(format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
+}
+
+/// Grava o recorte (PNG em data URI) num arquivo temporário para o worker enviar ao Discord.
+fn save_profile_image(kind: &str, data_uri: &str) -> Result<std::path::PathBuf, String> {
+    use base64::Engine;
+    if kind != "avatar" && kind != "banner" {
+        return Err("Tipo de imagem desconhecido.".to_owned());
+    }
+    let encoded = data_uri
+        .strip_prefix("data:image/png;base64,")
+        .ok_or_else(|| "O recorte da imagem não está no formato esperado.".to_owned())?;
+    if encoded.len() > MAX_CROP_BASE64 {
+        return Err("O recorte ficou grande demais. Diminua o zoom e tente de novo.".to_owned());
+    }
+    let bytes = base64::engine::general_purpose::STANDARD
+        .decode(encoded)
+        .map_err(|_| "Não consegui ler o recorte da imagem.".to_owned())?;
+    let millis = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0);
+    let path = std::env::temp_dir().join(format!("botcord-{kind}-{millis}.png"));
+    std::fs::write(&path, bytes).map_err(|error| format!("não foi possível salvar o recorte: {error}"))?;
+    Ok(path)
 }
 
 /// HTML completo: o CSS e o JavaScript entram no próprio arquivo, sem arquivos externos.

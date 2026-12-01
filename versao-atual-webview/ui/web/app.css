@@ -1210,3 +1210,31 @@ svg { display: block; flex-shrink: 0; }
   cursor: pointer;
 }
 .status-option:hover, .status-option.active { background: var(--bg-hover); }
+
+/* Ajuste de foto e banner do bot */
+.image-modal { width: 440px; text-align: center; }
+.image-modal h2 { text-align: left; }
+.image-help { margin: -8px 0 16px 0; text-align: left; font-size: 13px; color: var(--text-muted); }
+.image-frame-wrap { display: flex; justify-content: center; padding: 8px 0 16px 0; }
+.image-frame {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-guilds);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.image-frame:active { cursor: grabbing; }
+.image-frame.round { border-radius: 50%; }
+.image-frame.wide { border-radius: 4px; }
+.image-frame img { position: absolute; max-width: none; pointer-events: none; }
+.image-zoom-row { display: flex; align-items: center; gap: 10px; }
+.image-zoom-row input[type="range"] { flex: 1; accent-color: var(--brand); }
+.image-zoom-btn {
+  width: 32px; height: 32px; border: 0; border-radius: 4px;
+  background: var(--bg-active); color: var(--text-strong); font-size: 18px; cursor: pointer;
+}
+.image-zoom-btn:hover { background: var(--bg-hover); }
+.image-zoom-label { min-width: 84px; text-align: right; font-size: 13px; color: var(--text-2); }
+.image-actions { display: flex; gap: 10px; margin-top: 18px; }
+.image-actions button { flex: 1; height: 38px; }

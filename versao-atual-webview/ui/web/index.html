@@ -98,6 +98,28 @@
     <div class="popout" id="popout"></div>
   </div>
 
+  <!-- Ajuste de foto e banner do bot -->
+  <div class="modal-overlay hidden" id="image-layer">
+    <div class="modal image-modal" role="dialog" aria-modal="true" aria-labelledby="image-title">
+      <button class="close" id="image-close" type="button" title="Fechar (Esc)"></button>
+      <h2 id="image-title">Ajustar imagem</h2>
+      <p class="image-help">Arraste a imagem para posicionar. Use o zoom para aproximar.</p>
+      <div class="image-frame-wrap">
+        <div class="image-frame" id="image-frame"><img id="image-src" alt="" draggable="false"></div>
+      </div>
+      <div class="image-zoom-row">
+        <button class="image-zoom-btn" id="image-zoom-out" type="button" title="Diminuir zoom">−</button>
+        <input type="range" id="image-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+        <button class="image-zoom-btn" id="image-zoom-in" type="button" title="Aumentar zoom">+</button>
+        <span class="image-zoom-label" id="image-zoom-label">Zoom 100%</span>
+      </div>
+      <div class="image-actions">
+        <button class="btn-secondary" id="image-cancel" type="button">Cancelar</button>
+        <button class="btn-primary" id="image-save" type="button">Salvar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Configurações de voz -->
   <div class="modal-overlay hidden" id="settings-layer">
     <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
