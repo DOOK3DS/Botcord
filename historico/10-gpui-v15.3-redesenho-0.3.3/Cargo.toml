@@ -1,0 +1,67 @@
+[package]
+name = "botcord"
+version = "0.3.3"
+edition = "2021"
+rust-version = "1.91"
+description = "Cliente desktop nativo em Rust para interagir com uma conta de bot do Discord"
+license = "MIT"
+
+[features]
+default = []
+# GPUI é o renderer nativo principal. Esta feature reserva futuros shaders/pipelines
+# WGPU especializados; não é necessária para a aceleração padrão do GPUI.
+future-gpu-renderer = []
+# O cliente migrou para GPUI nativo; o WebView antigo fica somente como fallback de diagnóstico.
+legacy-webview = ["dep:tao", "dep:wry"]
+# Demonstração visual com os dados fictícios do WebView (só para comparar telas; desligada por padrão).
+design-demo = []
+
+[dependencies]
+anyhow = "1.0"
+base64 = "0.22"
+# Hora local das mensagens (como toLocaleTimeString do WebView). Já está no Cargo.lock.
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+chacha20poly1305 = "0.10"
+cpal = "0.15"
+# Mesma linha de versões usada pelo shell nativo do Project Phoenix.
+gpui = { package = "gpui-pre", version = "=0.3.12" }
+gpui-platform = { package = "gpui-pre-platform", version = "=0.3.12", features = ["wayland", "x11", "font-kit"] }
+gpui-component = "=0.10.0"
+gpui-kit-assets = "=0.10.0"
+gpui-base = "=0.10.0"
+# RNNoise (modelo recorrente) como segundo estágio após WebRTC NS.
+nnnoiseless = { version = "=0.5.2", default-features = false }
+davey = "0.2"
+opus-rs = "0.1"
+futures-util = "0.3"
+futures = "0.3"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls", "http2"] }
+sonora = "0.3.0"
+flate2 = "1.1.11"
+rfd = "0.15"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tokio = { version = "1.0", features = ["full"] }
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+tao = { version = "0.38.0", optional = true }
+wry = { version = "0.58.2", optional = true }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3.6", features = ["windows-native"] }
+
+
+# GPUI usa os patches oficiais do snapshot fixado pelo Project Phoenix.
+# A seleção mantém os crates GPUI alinhados entre si; no Windows, o patch Linux
+# não é compilado, mas faz parte do grafo multiplataforma da distribuição.
+[patch.crates-io]
+gpui-pre = { git = "https://github.com/RoxasYTB/project-phoenix", rev = "29af93c01b00c75ec8fea80920e60edef78d3449" }
+gpui-pre-wgpu = { git = "https://github.com/RoxasYTB/project-phoenix", rev = "29af93c01b00c75ec8fea80920e60edef78d3449" }
+gpui-base = { git = "https://github.com/RoxasYTB/project-phoenix", rev = "29af93c01b00c75ec8fea80920e60edef78d3449" }
+gpui-pre-linux = { git = "https://github.com/RoxasYTB/project-phoenix", rev = "9de5c47872aaf8b7a5d4c27a19875e29e9a15644" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
