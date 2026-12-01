@@ -12,6 +12,32 @@ pub struct AppConfig {
     /// Nome da saída de som escolhida. `None` = padrão do sistema.
     #[serde(default)]
     pub output_device: Option<String>,
+    /// Ordem dos servidores na lateral e as pastas criadas pelo usuário.
+    #[serde(default)]
+    pub guild_layout: GuildLayout,
+}
+
+/// Ordem da lateral de servidores. Fica só no computador do usuário, nunca no Discord.
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+pub struct GuildLayout {
+    #[serde(default)]
+    pub items: Vec<LayoutItem>,
+}
+
+/// Um item da lateral: um servidor solto ou uma pasta com servidores dentro.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(tag = "type", rename_all = "lowercase")]
+pub enum LayoutItem {
+    Guild {
+        id: String,
+    },
+    Folder {
+        id: String,
+        name: String,
+        color: String,
+        #[serde(default)]
+        guild_ids: Vec<String>,
+    },
 }
 
 fn config_path() -> Option<PathBuf> {

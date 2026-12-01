@@ -157,6 +157,11 @@
     muted: false,
     deafened: false,
     presence: 'online', // online | idle | dnd | invisible
+    layout: { items: [] }, // ordem da lateral e pastas (guardadas no computador)
+    openFolders: new Set(),
+    drag: null,
+    renderPending: false,
+    folderEdit: null,
     collapsed: new Set(),
     membersOpen: true,
     search: '',
@@ -367,6 +372,10 @@
       renderAll();
       if (S.profile && S.profile.isMe) renderProfile();
       toast('Perfil do bot atualizado.');
+    },
+    guildLayout(data) {
+      S.layout = { items: (data && data.items) || [] };
+      renderGuilds();
     },
     profileImagePicked(data) {
       openImageEditor(data.kind, data.dataUri, data.guildId);
@@ -1212,17 +1221,240 @@
     if (S.profile) renderProfile();
   }
 
+  // ------------------------------------------------------------------
+  // Lateral de servidores: ordem personalizada e pastas (salvas no computador)
+  const FOLDER_COLORS = ['#1abc9c', '#2ecc71', '#3498db', '#9b59b6', '#e91e63', '#f1c40f', '#e67e22', '#e74c3c', '#95a5a6', '#607d8b'];
+  const FOLDER_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4h4l2 2.5h7A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="currentColor"/></svg>';
+
+  function hexAlpha(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+  }
+  function guildById(id) { return S.guilds.find((g) => g.id === id); }
+  function newFolderId() { return 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function findFolder(id) { return S.layout.items.find((item) => item.type === 'folder' && item.id === id); }
+  function folderOfGuild(guildId) { return S.layout.items.find((item) => item.type === 'folder' && item.guild_ids.includes(guildId)); }
+
+  // Une a ordem salva com os servidores atuais. Servidores que ainda não chegaram ficam guardados.
+  function normalizeLayout() {
+    const seen = new Set();
+    const items = [];
+    for (const item of S.layout.items) {
+      if (item.type === 'guild') {
+        if (!seen.has(item.id)) { seen.add(item.id); items.push(item); }
+      } else if (item.type === 'folder') {
+        const ids = item.guild_ids.filter((id) => !seen.has(id));
+        ids.forEach((id) => seen.add(id));
+        if (ids.length) items.push({ ...item, guild_ids: ids });
+      }
+    }
+    for (const guild of S.guilds) {
+      if (!seen.has(guild.id)) { seen.add(guild.id); items.push({ type: 'guild', id: guild.id }); }
+    }
+    S.layout.items = items;
+  }
+
+  function persistLayout() {
+    send({ type: 'saveGuildLayout', items: S.layout.items });
+  }
+
+  function guildInner(guild) {
+    return guild.icon
+      ? `<img src="${esc(guildIconUrl(guild))}" alt="" draggable="false" onerror="this.remove()"><span>${esc(initialsOf(guild.name))}</span>`
+      : `<span>${esc(initialsOf(guild.name))}</span>`;
+  }
+
+  function guildButton(guild, inFolder) {
+    const active = !S.dmMode && guild.id === S.selectedGuild ? ' active' : '';
+    const extra = inFolder ? ' in-folder' : '';
+    return `<button class="guild${active}${extra}" type="button" draggable="true" data-guild="${esc(guild.id)}" title="${esc(guild.name)}">${guildInner(guild)}</button>`;
+  }
+
+  function folderHtml(folder) {
+    const guilds = folder.guild_ids.map(guildById).filter(Boolean);
+    if (!guilds.length) return '';
+    const open = S.openFolders.has(folder.id);
+    const hasActive = !S.dmMode && guilds.some((g) => g.id === S.selectedGuild);
+    const style = `--fc:${folder.color};--fa:${hexAlpha(folder.color, 0.15)}`;
+    const title = `${esc(folder.name)}`;
+    if (open) {
+      const head = `<button class="folder-btn open-head" type="button" draggable="true" data-folder="${esc(folder.id)}" style="${style}" title="${title}">${FOLDER_ICON}</button>`;
+      return `<div class="folder-group"><div class="folder-open">${head}${guilds.map((g) => guildButton(g, true)).join('')}</div></div>`;
+    }
+    const cells = guilds.slice(0, 4).map((guild) =>
+      `<span class="slot">${guild.icon ? `<img src="${esc(guildIconUrl(guild))}" alt="">` : esc(initialsOf(guild.name))}</span>`);
+    while (cells.length < 4) cells.push('<span class="slot"></span>');
+    const cls = `folder-btn mini-grid${hasActive ? ' has-active' : ''}`;
+    return `<div class="folder-group"><button class="${cls}" type="button" draggable="true" data-folder="${esc(folder.id)}" style="${style}" title="${title} (${guilds.length})">${cells.join('')}</button></div>`;
+  }
+
   function renderGuilds() {
+    // Não troca os elementos durante um arraste: o navegador cancelaria o arraste.
+    if (S.drag) { S.renderPending = true; return; }
+    normalizeLayout();
     const list = $('guild-list');
-    list.innerHTML = S.guilds.map((guild) => {
-      const active = !S.dmMode && guild.id === S.selectedGuild ? ' active' : '';
-      const inner = guild.icon
-        ? `<img src="${esc(guildIconUrl(guild))}" alt="" draggable="false" onerror="this.remove()"><span>${esc(initialsOf(guild.name))}</span>`
-        : `<span>${esc(initialsOf(guild.name))}</span>`;
-      return `<button class="guild${active}" type="button" data-guild="${esc(guild.id)}" title="${esc(guild.name)}">${inner}</button>`;
+    list.innerHTML = S.layout.items.map((item) => {
+      if (item.type === 'guild') {
+        const guild = guildById(item.id);
+        return guild ? guildButton(guild, false) : '';
+      }
+      return folderHtml(item);
     }).join('');
     $('home-btn').classList.toggle('active', S.dmMode);
     if (!$('home-btn').innerHTML) $('home-btn').innerHTML = ICON.logo;
+  }
+
+  function toggleFolder(id) {
+    if (S.openFolders.has(id)) S.openFolders.delete(id); else S.openFolders.add(id);
+    renderGuilds();
+  }
+
+  function clearDropMarks() {
+    document.querySelectorAll('#guild-list .drop-before, #guild-list .drop-after, #guild-list .drop-into, #guild-list .dragging').forEach((el) => {
+      el.classList.remove('drop-before', 'drop-after', 'drop-into', 'dragging');
+    });
+  }
+
+  // Descobre onde o arraste caiu: borda de cima (antes), de baixo (depois) ou meio (juntar).
+  function dropZone(event) {
+    const el = event.target.closest('[data-guild],[data-folder]');
+    if (!el || !S.drag) return { el: null };
+    const isFolder = el.hasAttribute('data-folder');
+    const id = isFolder ? el.dataset.folder : el.dataset.guild;
+    if (S.drag.id === id) return { el: null };
+    const rect = el.getBoundingClientRect();
+    const ratio = (event.clientY - rect.top) / rect.height;
+    let zone = ratio < 0.25 ? 'before' : ratio > 0.75 ? 'after' : 'middle';
+    if (zone === 'middle') {
+      if (isFolder) zone = S.drag.kind === 'guild' ? 'into' : (ratio < 0.5 ? 'before' : 'after');
+      else zone = S.drag.kind === 'guild' ? 'combine' : (ratio < 0.5 ? 'before' : 'after');
+    }
+    return { el, zone, target: { kind: isFolder ? 'folder' : 'guild', id } };
+  }
+
+  function removeGuildFromLayout(guildId) {
+    S.layout.items.forEach((item) => {
+      if (item.type === 'folder') item.guild_ids = item.guild_ids.filter((id) => id !== guildId);
+    });
+    S.layout.items = S.layout.items.filter((item) => item.type === 'guild' ? item.id !== guildId : item.guild_ids.length > 0);
+  }
+
+  function topIndexOf(kind, id) {
+    if (kind === 'folder') return S.layout.items.findIndex((item) => item.type === 'folder' && item.id === id);
+    const direct = S.layout.items.findIndex((item) => item.type === 'guild' && item.id === id);
+    if (direct >= 0) return direct;
+    return S.layout.items.findIndex((item) => item.type === 'folder' && item.guild_ids.includes(id));
+  }
+
+  function applyDrop(drag, target, zone) {
+    if (zone === 'combine') {
+      if (drag.kind !== 'guild') return;
+      const folder = folderOfGuild(target.id);
+      if (folder) {
+        if (folder.guild_ids.includes(drag.id)) return;
+        removeGuildFromLayout(drag.id);
+        folder.guild_ids.push(drag.id);
+      } else {
+        removeGuildFromLayout(drag.id);
+        const index = topIndexOf('guild', target.id);
+        if (index < 0) S.layout.items.push({ type: 'guild', id: drag.id });
+        else {
+          S.layout.items[index] = {
+            type: 'folder',
+            id: newFolderId(),
+            name: 'Nova pasta',
+            color: FOLDER_COLORS[2],
+            guild_ids: [target.id, drag.id],
+          };
+        }
+      }
+    } else if (zone === 'into') {
+      if (drag.kind !== 'guild') return;
+      const folder = findFolder(target.id);
+      if (!folder || folder.guild_ids.includes(drag.id)) return;
+      removeGuildFromLayout(drag.id);
+      folder.guild_ids.push(drag.id);
+    } else {
+      // antes ou depois: muda a posição no nível de cima
+      let entry;
+      if (drag.kind === 'folder') {
+        const from = S.layout.items.findIndex((item) => item.type === 'folder' && item.id === drag.id);
+        if (from < 0) return;
+        [entry] = S.layout.items.splice(from, 1);
+      } else {
+        removeGuildFromLayout(drag.id);
+        entry = { type: 'guild', id: drag.id };
+      }
+      const index = topIndexOf(target.kind, target.id);
+      if (index < 0) S.layout.items.push(entry);
+      else S.layout.items.splice(zone === 'before' ? index : index + 1, 0, entry);
+    }
+    normalizeLayout();
+    persistLayout();
+    renderGuilds();
+  }
+
+  function openFolderSettings(id) {
+    const folder = findFolder(id);
+    if (!folder) return;
+    S.folderEdit = { id, color: folder.color };
+    $('folder-name').value = folder.name;
+    renderFolderEditor();
+    $('folder-layer').classList.remove('hidden');
+    $('folder-name').focus();
+  }
+
+  function renderFolderEditor() {
+    const color = S.folderEdit.color;
+    $('folder-preview').style.setProperty('--fc', color);
+    $('folder-swatches').innerHTML = FOLDER_COLORS.map((c) =>
+      `<button type="button" class="folder-swatch${c === color ? ' selected' : ''}" data-color="${c}" style="--sw:${c}" title="${c}">${c === color ? '✓' : ''}</button>`).join('');
+  }
+
+  function closeFolderSettings() {
+    $('folder-layer').classList.add('hidden');
+    S.folderEdit = null;
+  }
+
+  function saveFolderSettings() {
+    const folder = S.folderEdit && findFolder(S.folderEdit.id);
+    if (folder) {
+      folder.name = $('folder-name').value.trim().slice(0, 32) || 'Pasta';
+      folder.color = S.folderEdit.color;
+      persistLayout();
+      renderGuilds();
+    }
+    closeFolderSettings();
+  }
+
+  function deleteFolder() {
+    if (!S.folderEdit) return;
+    const index = S.layout.items.findIndex((item) => item.type === 'folder' && item.id === S.folderEdit.id);
+    if (index >= 0) {
+      const folder = S.layout.items[index];
+      S.layout.items.splice(index, 1, ...folder.guild_ids.map((id) => ({ type: 'guild', id })));
+      S.openFolders.delete(folder.id);
+      persistLayout();
+      renderGuilds();
+    }
+    closeFolderSettings();
+  }
+
+  function openFolderMenu(id, x, y) {
+    closeCtxMenu();
+    const menu = document.createElement('div');
+    menu.className = 'ctx-menu';
+    menu.id = 'ctx-menu';
+    menu.innerHTML = `<button type="button" data-ctx="settings" data-folder="${esc(id)}">Configurações de pasta</button>` +
+      `<button type="button" data-ctx="close-all">Fechar todas as pastas</button>`;
+    document.body.appendChild(menu);
+    menu.style.left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)) + 'px';
+  }
+
+  function closeCtxMenu() {
+    const menu = $('ctx-menu');
+    if (menu) menu.remove();
   }
 
   function dmName(dm) {
@@ -1748,8 +1980,75 @@
     });
 
     $('guild-list').addEventListener('click', (event) => {
+      const folder = event.target.closest('[data-folder]');
+      if (folder) { toggleFolder(folder.dataset.folder); return; }
       const button = event.target.closest('[data-guild]');
       if (button) chooseGuild(button.dataset.guild);
+    });
+    $('guild-list').addEventListener('contextmenu', (event) => {
+      const folder = event.target.closest('[data-folder]');
+      if (!folder) return;
+      event.preventDefault();
+      openFolderMenu(folder.dataset.folder, event.clientX, event.clientY);
+    });
+    $('guild-list').addEventListener('dragstart', (event) => {
+      const el = event.target.closest('[data-guild],[data-folder]');
+      if (!el) return;
+      S.drag = el.hasAttribute('data-folder')
+        ? { kind: 'folder', id: el.dataset.folder }
+        : { kind: 'guild', id: el.dataset.guild };
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', S.drag.id);
+      requestAnimationFrame(() => el.classList.add('dragging'));
+    });
+    $('guild-list').addEventListener('dragover', (event) => {
+      if (!S.drag) return;
+      const { el, zone } = dropZone(event);
+      if (!el) return;
+      event.preventDefault();
+      clearDropMarks();
+      el.classList.add(zone === 'into' || zone === 'combine' ? 'drop-into' : zone === 'before' ? 'drop-before' : 'drop-after');
+    });
+    $('guild-list').addEventListener('dragleave', (event) => {
+      if (!event.relatedTarget || !$('guild-list').contains(event.relatedTarget)) clearDropMarks();
+    });
+    $('guild-list').addEventListener('drop', (event) => {
+      if (!S.drag) return;
+      event.preventDefault();
+      const { el, zone, target } = dropZone(event);
+      const drag = S.drag;
+      S.drag = null;
+      clearDropMarks();
+      if (el) applyDrop(drag, target, zone);
+      else if (S.renderPending) { S.renderPending = false; renderGuilds(); }
+    });
+    $('guild-list').addEventListener('dragend', () => {
+      S.drag = null;
+      clearDropMarks();
+      if (S.renderPending) { S.renderPending = false; renderGuilds(); }
+    });
+
+    $('folder-close').addEventListener('click', closeFolderSettings);
+    $('folder-save').addEventListener('click', saveFolderSettings);
+    $('folder-delete').addEventListener('click', deleteFolder);
+    $('folder-swatches').addEventListener('click', (event) => {
+      const swatch = event.target.closest('[data-color]');
+      if (!swatch || !S.folderEdit) return;
+      S.folderEdit.color = swatch.dataset.color;
+      renderFolderEditor();
+    });
+    $('folder-layer').addEventListener('click', (event) => {
+      if (event.target === $('folder-layer')) closeFolderSettings();
+    });
+    document.addEventListener('click', (event) => {
+      const item = event.target.closest('[data-ctx]');
+      if (item) {
+        if (item.dataset.ctx === 'settings') openFolderSettings(item.dataset.folder);
+        if (item.dataset.ctx === 'close-all') { S.openFolders.clear(); renderGuilds(); }
+        closeCtxMenu();
+        return;
+      }
+      if (!event.target.closest('#ctx-menu')) closeCtxMenu();
     });
     $('home-btn').addEventListener('click', openDmHome);
 
@@ -1950,6 +2249,8 @@
         if (S.settingsOpen) closeSettings();
         if (S.gs.open) closeGuildSettings();
         if (!$('image-layer').classList.contains('hidden')) closeImageEditor();
+        if (!$('folder-layer').classList.contains('hidden')) closeFolderSettings();
+        closeCtxMenu();
       }
     });
     document.addEventListener('contextmenu', (event) => {

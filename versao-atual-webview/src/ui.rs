@@ -59,6 +59,7 @@ enum WebMessage {
     LeaveVoice { guild_id: String },
     SetSelfState { muted: bool, deafened: bool },
     SetPresence { status: String },
+    SaveGuildLayout { items: Vec<config::LayoutItem> },
     LoadDms,
     OpenDm { recipient_id: String },
     OpenSettings,
@@ -123,6 +124,13 @@ impl Shell {
         match message {
             WebMessage::Ready => {
                 self.emit(json!({ "kind": "tokenPrefill", "data": token::load() }));
+                let layout = self.config().guild_layout;
+                self.emit(json!({ "kind": "guildLayout", "data": layout }));
+            }
+            WebMessage::SaveGuildLayout { items } => {
+                let Ok(mut config) = self.config.lock() else { return };
+                config.guild_layout = config::GuildLayout { items: sanitize_layout(items) };
+                config::save(&config);
             }
             WebMessage::Connect { token: value, remember } => {
                 let value = value.trim().to_owned();
@@ -276,6 +284,27 @@ fn pick_image(title: &str) -> Option<std::path::PathBuf> {
         .set_title(title)
         .add_filter("Imagens", &["png", "jpg", "jpeg", "gif", "webp"])
         .pick_file()
+}
+
+/// Limita o tamanho dos dados da lateral (pastas e nomes) antes de gravar no computador.
+fn sanitize_layout(items: Vec<config::LayoutItem>) -> Vec<config::LayoutItem> {
+    use config::LayoutItem;
+    let valid_color = |value: &str| {
+        value.len() == 7 && value.starts_with('#') && value[1..].chars().all(|c| c.is_ascii_hexdigit())
+    };
+    items
+        .into_iter()
+        .take(300)
+        .map(|item| match item {
+            LayoutItem::Folder { id, name, color, guild_ids } => LayoutItem::Folder {
+                id: id.chars().take(64).collect(),
+                name: name.trim().chars().take(32).collect(),
+                color: if valid_color(&color) { color } else { "#5865f2".to_owned() },
+                guild_ids: guild_ids.into_iter().take(300).collect(),
+            },
+            other => other,
+        })
+        .collect()
 }
 
 /// Limite de tamanho da imagem original escolhida (10 MB).

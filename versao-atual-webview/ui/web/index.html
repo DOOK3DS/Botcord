@@ -120,6 +120,23 @@
     </div>
   </div>
 
+  <!-- Configurações de pasta de servidores -->
+  <div class="modal-overlay hidden" id="folder-layer">
+    <div class="modal folder-modal" role="dialog" aria-modal="true" aria-labelledby="folder-title">
+      <button class="close" id="folder-close" type="button" title="Fechar (Esc)"></button>
+      <h2 id="folder-title">Configurações de pasta</h2>
+      <label class="group-label" for="folder-name">Nome da pasta</label>
+      <input class="folder-name-input" id="folder-name" type="text" maxlength="32" autocomplete="off">
+      <div class="group-label">Cor da pasta</div>
+      <div class="folder-preview" id="folder-preview"></div>
+      <div class="folder-swatches" id="folder-swatches"></div>
+      <div class="image-actions">
+        <button class="btn-secondary" id="folder-delete" type="button">Excluir pasta</button>
+        <button class="btn-primary" id="folder-save" type="button">Pronto</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Configurações de voz -->
   <div class="modal-overlay hidden" id="settings-layer">
     <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">

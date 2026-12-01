@@ -1246,3 +1246,102 @@ svg { display: block; flex-shrink: 0; }
 .image-zoom-label { min-width: 84px; text-align: right; font-size: 13px; color: var(--text-2); }
 .image-actions { display: flex; gap: 10px; margin-top: 18px; }
 .image-actions button { flex: 1; height: 38px; }
+
+/* Lateral de servidores: ordem personalizada e pastas */
+.guild.drop-before { box-shadow: 0 -4px 0 -1px #fff; }
+.guild.drop-after { box-shadow: 0 4px 0 -1px #fff; }
+.guild.drop-into, .folder-btn.drop-into { outline: 3px solid #fff; outline-offset: 1px; }
+.guild.dragging, .folder-btn.dragging { opacity: .4; }
+.folder-group { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.folder-btn {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 16px;
+  background: var(--fc, #5865f2);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: border-radius .15s ease;
+}
+.folder-btn:hover { border-radius: 14px; }
+.folder-btn.has-active { outline: 2px solid #fff; outline-offset: 2px; }
+.folder-btn.mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 4px; }
+.folder-btn .slot {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, .25);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+}
+.folder-btn .slot img { width: 100%; height: 100%; object-fit: cover; }
+.folder-btn svg { width: 24px; height: 24px; }
+.folder-open {
+  width: 56px;
+  padding: 4px 0 6px 0;
+  border-radius: 16px;
+  background: var(--fa, rgba(88, 101, 242, .15));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.ctx-menu {
+  position: fixed;
+  min-width: 220px;
+  padding: 6px;
+  border-radius: 4px;
+  background: var(--bg-floating);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, .4);
+  z-index: 80;
+}
+.ctx-menu button {
+  display: block;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--text-2);
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+.ctx-menu button:hover { background: var(--brand); color: #fff; }
+.folder-modal { width: 440px; }
+.folder-name-input {
+  width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  background: var(--bg-guilds);
+  color: var(--text);
+  font-size: 16px;
+}
+.folder-preview { width: 96px; height: 96px; border-radius: 16px; margin: 4px 0 12px 0; background: var(--fc, #5865f2); }
+.folder-swatches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 10px; }
+.folder-swatch {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sw);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.folder-swatch.selected { box-shadow: 0 0 0 3px var(--bg-chat), 0 0 0 5px #fff; }
+#folder-delete { flex: 0 0 auto; padding: 0 14px; background: var(--danger, #da373c); color: #fff; }
