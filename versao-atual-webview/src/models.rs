@@ -10,6 +10,12 @@ pub struct DiscordUser {
     pub global_name: Option<String>,
     pub avatar: Option<String>,
     pub banner: Option<String>,
+    /// Moldura do avatar (JSON do Discord com `asset`).
+    #[serde(default)]
+    pub avatar_decoration_data: Option<serde_json::Value>,
+    /// Itens colecionáveis, como a placa de identificação (`nameplate`).
+    #[serde(default)]
+    pub collectibles: Option<serde_json::Value>,
     #[serde(default)]
     #[allow(dead_code)]
     pub bot: bool,
@@ -102,6 +108,12 @@ pub struct Member {
     /// online, idle, dnd, offline ou invisible.
     #[allow(dead_code)]
     pub status: String,
+    /// Moldura do avatar (JSON do Discord com `asset`).
+    #[serde(default)]
+    pub avatar_decoration_data: Option<serde_json::Value>,
+    /// Itens colecionáveis, como a placa de identificação (`nameplate`).
+    #[serde(default)]
+    pub collectibles: Option<serde_json::Value>,
 }
 
 impl Member {
@@ -166,6 +178,12 @@ pub struct MessageAuthor {
     /// Hash do avatar no CDN do Discord.
     #[serde(default)]
     pub avatar: Option<String>,
+    /// Moldura do avatar (JSON do Discord com `asset`).
+    #[serde(default)]
+    pub avatar_decoration_data: Option<serde_json::Value>,
+    /// Itens colecionáveis, como a placa de identificação (`nameplate`).
+    #[serde(default)]
+    pub collectibles: Option<serde_json::Value>,
     #[serde(default)]
     pub bot: bool,
 }

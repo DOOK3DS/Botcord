@@ -742,6 +742,8 @@ fn parse_member(value: &Value) -> Option<Member> {
         roles,
         bot: user["bot"].as_bool().unwrap_or(false),
         status: "offline".to_owned(),
+        avatar_decoration_data: user.get("avatar_decoration_data").filter(|value| !value.is_null()).cloned(),
+        collectibles: user.get("collectibles").filter(|value| !value.is_null()).cloned(),
     })
 }
 

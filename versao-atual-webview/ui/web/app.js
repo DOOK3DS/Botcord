@@ -10,6 +10,7 @@
   const svg = (body, cls) =>
     `<svg class="${cls || ''}" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
   const ICON = {
+    chevron: svg('<path d="M7 10l5 5 5-5z" fill="currentColor"/>'),
     hash: svg('<path d="M9.5 3.5 7.5 20.5M16.5 3.5 14.5 20.5M4.5 8.5h16M3.5 15.5h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
     speaker: svg('<path d="M11 4.5 6.5 8.5H3.5v7h3L11 19.5z" fill="currentColor"/><path d="M15 8.6a4.5 4.5 0 0 1 0 6.8M17.8 6a8.3 8.3 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
     mic: svg('<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
@@ -69,11 +70,29 @@
   }
 
   // Avatar com iniciais por baixo: se a imagem não carregar, as iniciais aparecem.
+  // Guarda a moldura (avatar decoration) e a placa de identificação (nameplate) de um usuário.
+  // Os campos vêm do Discord em camelCase, como enviados pelo Rust.
+  function noteCosmetics(id, user) {
+    if (!id || !user) return;
+    const deco = user.avatarDecorationData && user.avatarDecorationData.asset;
+    const plate = user.collectibles && user.collectibles.nameplate;
+    S.cosmetics[id] = {
+      decoration: deco ? `https://cdn.discordapp.com/avatar-decoration-presets/${deco}.png?size=96&passthrough=true` : null,
+      nameplate: plate && plate.asset ? `https://cdn.discordapp.com/assets/collectibles/${plate.asset}asset.png` : null,
+      plateLabel: (plate && plate.label) || '',
+    };
+  }
+
+  function decoHtml(id) {
+    const cos = S.cosmetics[id];
+    return cos && cos.decoration ? `<img class="deco" src="${esc(cos.decoration)}" alt="" draggable="false" onerror="this.remove()">` : '';
+  }
+
   function avatarHtml(id, name, hash, status, extraClass) {
     const dot = status ? `<i class="status-dot ${esc(status)}"></i>` : '';
     return `<div class="avatar ${extraClass || ''}" style="--c:${colorFor(id)}">` +
       `<span class="initials">${esc(initialsOf(name))}</span>` +
-      `<img src="${esc(avatarUrl(id, hash))}" alt="" draggable="false" onerror="this.remove()">${dot}</div>`;
+      `<img src="${esc(avatarUrl(id, hash))}" alt="" draggable="false" onerror="this.remove()">${decoHtml(id)}${dot}</div>`;
   }
 
   function guildIconUrl(guild) {
@@ -157,6 +176,7 @@
     muted: false,
     deafened: false,
     presence: 'online', // online | idle | dnd | invisible
+    cosmetics: {}, // userId -> moldura e placa de identificação (vindos do Discord)
     layout: { items: [] }, // ordem da lateral e pastas (guardadas no computador)
     openFolders: new Set(),
     drag: null,
@@ -326,6 +346,7 @@
       renderGuildSettings();
     },
     messagesLoaded(messages) {
+      messages.forEach((m) => m.author && noteCosmetics(m.author.id, m.author));
       S.hasMore = messages.length >= 100;
       S.oldestId = messages.length ? messages[0].id : null;
       S.messages = messages;
@@ -333,6 +354,7 @@
       renderAll();
     },
     olderMessagesLoaded(messages) {
+      messages.forEach((m) => m.author && noteCosmetics(m.author.id, m.author));
       if (!messages.length) {
         S.hasMore = false;
       } else {
@@ -343,6 +365,7 @@
       renderMessages({ keepPosition: true });
     },
     messageCreated(message) {
+      if (message.author) noteCosmetics(message.author.id, message.author);
       if (message.channelId === S.selectedChannel) {
         if (!S.messages.some((m) => m.id === message.id)) S.messages.push(message);
         renderMessages();
@@ -362,12 +385,14 @@
       if (message.attachments && message.attachments.length) $('composer-input').value = '';
     },
     profileLoaded({ user }) {
+      noteCosmetics(user.id, user);
       if (S.profile && S.profile.userId === user.id) {
         S.profile.user = user;
         renderProfile();
       }
     },
     profileUpdated({ user }) {
+      noteCosmetics(user.id, user);
       S.me = user;
       renderAll();
       if (S.profile && S.profile.isMe) renderProfile();
@@ -435,7 +460,7 @@
     },
     membersChunk(data) {
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
-      for (const member of data.members) entry.members.set(member.userId, member);
+      for (const member of data.members) { entry.members.set(member.userId, member); noteCosmetics(member.userId, member); }
       for (const [userId, status] of data.presences) entry.presences.set(userId, status);
       S.members.set(data.guildId, entry);
       renderMembers();
@@ -443,6 +468,7 @@
     memberUpsert(data) {
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
       entry.members.set(data.member.userId, data.member);
+      noteCosmetics(data.member.userId, data.member);
       S.members.set(data.guildId, entry);
       renderMembers();
     },
@@ -1556,9 +1582,6 @@
     $('me-avatar').outerHTML = avatarHtml(me.id, displayName(me), me.avatar, S.online ? 'online' : 'offline').replace('<div class="avatar ', '<div id="me-avatar" class="avatar ');
     $('me-name').textContent = displayName(me);
     $('me-sub').textContent = S.online ? PRESENCE_TEXT[S.presence] : (PHASE_TEXT[S.phase] || 'Desconectado');
-    const statusBtn = $('status-btn');
-    statusBtn.innerHTML = `<span class="pres-dot ${S.presence}"></span>`;
-    statusBtn.title = `Status: ${PRESENCE_TEXT[S.presence]}`;
     document.querySelectorAll('.status-option').forEach((option) => {
       option.classList.toggle('active', option.dataset.status === S.presence);
     });
@@ -1571,6 +1594,7 @@
     deafen.classList.toggle('off', S.deafened);
     deafen.title = S.deafened ? 'Ativar saída de áudio' : 'Silenciar saída de áudio';
     $('settings-btn').innerHTML = ICON.gear;
+    $('voice-menu-btn').innerHTML = ICON.chevron;
   }
 
   function renderChatHeader() {
@@ -1910,7 +1934,9 @@
     const avatar = `<div class="pop-avatar"><div class="avatar" style="--c:${colorFor(p.userId)};width:100%;height:100%">` +
       `<span class="initials">${esc(initialsOf(name))}</span>` +
       `<img src="${esc(avatarUrl(p.userId, hash))}" alt="" draggable="false" onerror="this.remove()"></div>` +
-      `<i class="status-dot ${esc(status)}"></i></div>`;
+      `${decoHtml(p.userId)}<i class="status-dot ${esc(status)}"></i></div>`;
+    const cos = S.cosmetics[p.userId] || {};
+    const plate = cos.nameplate ? `<div class="nameplate" style="background-image:url('${esc(cos.nameplate)}')"><span>${esc(cos.plateLabel || '')}</span></div>` : '';
     const statusLabel = STATUS_TEXT[status] || 'Offline';
     let actions;
     if (p.isMe) {
@@ -1927,7 +1953,7 @@
     }
     const pop = $('popout');
     pop.innerHTML = `<div class="pop-banner" style="${banner}"></div>` +
-      `<div class="pop-avatar-row">${avatar}</div>` +
+      `<div class="pop-avatar-row">${avatar}</div>${plate}` +
       `<div class="pop-body">` +
       `<div class="pop-name">${esc(name)}</div>` +
       (username ? `<div class="pop-user">${esc(username)}</div>` : '') +
@@ -2091,14 +2117,15 @@
     $('voice-leave').addEventListener('click', () => {
       if (S.voice) send({ type: 'leaveVoice', guildId: S.voice.guildId || S.selectedGuild });
     });
-    $('me-card').addEventListener('click', () => {
+    $('me-card').addEventListener('click', (event) => {
+      if (event.target.closest('#me-avatar')) {
+        event.stopPropagation();
+        toggleStatusMenu();
+        return;
+      }
       if (S.me) openPopout(S.me.id, window.innerWidth - 300, window.innerHeight - 120);
     });
     $('mute-btn').addEventListener('click', toggleMute);
-    $('status-btn').addEventListener('click', (event) => {
-      event.stopPropagation();
-      toggleStatusMenu();
-    });
     document.querySelectorAll('.status-option').forEach((option) => {
       option.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -2107,10 +2134,11 @@
       });
     });
     document.addEventListener('click', (event) => {
-      if (!event.target.closest('#status-menu') && !event.target.closest('#status-btn')) toggleStatusMenu(false);
+      if (!event.target.closest('#status-menu') && !event.target.closest('#me-avatar')) toggleStatusMenu(false);
     });
     $('deafen-btn').addEventListener('click', toggleDeafen);
     $('settings-btn').addEventListener('click', openSettings);
+    $('voice-menu-btn').addEventListener('click', openSettings);
     $('image-close').addEventListener('click', closeImageEditor);
     $('image-cancel').addEventListener('click', closeImageEditor);
     $('image-save').addEventListener('click', saveImageEditor);

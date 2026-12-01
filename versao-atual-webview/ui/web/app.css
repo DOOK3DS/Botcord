@@ -1346,3 +1346,42 @@ svg { display: block; flex-shrink: 0; }
 }
 .folder-swatch.selected { box-shadow: 0 0 0 3px var(--bg-chat), 0 0 0 5px #fff; }
 #folder-delete { flex: 0 0 auto; padding: 0 14px; background: var(--danger, #da373c); color: #fff; }
+
+/* Painel do usuário no estilo do Discord: microfone com seta, fone e engrenagem */
+.btn-pair { display: flex; align-items: center; }
+.icon-btn.chev { width: 16px; height: 32px; margin-left: -4px; }
+.icon-btn.chev svg { width: 14px; height: 14px; }
+.user-panel .icon-btn svg { width: 20px; height: 20px; }
+
+/* Moldura do avatar (decoração de perfil), por cima da foto */
+.avatar > img.deco,
+.pop-avatar > img.deco {
+  position: absolute;
+  left: -12.5%;
+  top: -12.5%;
+  width: 125%;
+  height: 125%;
+  max-width: none;
+  border-radius: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.pop-avatar { position: relative; }
+
+/* Placa de identificação (nameplate) do perfil */
+.nameplate {
+  position: relative;
+  height: 44px;
+  margin: 12px 16px 0 16px;
+  padding: 0 12px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  background: var(--bg-side) center / cover no-repeat;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .7);
+  overflow: hidden;
+}
+.nameplate span { position: relative; }
