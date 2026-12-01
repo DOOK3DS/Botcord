@@ -21,7 +21,7 @@
   --red: #f23f43;
   --danger: #da373c;
   --link: #00a8fc;
-  --font: "gg sans", "Whitney", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font: "gg sans", "Whitney", "Segoe UI", "Segoe UI Emoji", "Noto Color Emoji", "Apple Color Emoji", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -523,6 +523,14 @@ svg { display: block; flex-shrink: 0; }
 }
 .content a { color: var(--link); text-decoration: none; }
 .content a:hover { text-decoration: underline; }
+.content .emoji {
+  display: inline-block;
+  width: 1.375em;
+  height: 1.375em;
+  vertical-align: -0.3em;
+  margin: 0 1px;
+  object-fit: contain;
+}
 .content code {
   font-family: Consolas, "Courier New", monospace;
   font-size: 85%;

@@ -7,7 +7,7 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 ---
 
-## ⭐ A versão de agora — 0.3.9 (WebView)
+## ⭐ A versão de agora — 0.3.10 (WebView)
 
 **É nesta que a gente mexe todo dia.** Se você vai usar, testar ou acompanhar o projeto, comece por aqui:
 
@@ -15,12 +15,20 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 | | |
 |---|---|
-| **Versão** | 0.3.9 |
+| **Versão** | 0.3.10 |
 | **Como a tela é feita** | HTML + CSS + JavaScript dentro de um WebView (WebView2 no Windows) |
 | **Motor** | Rust — sem Electron |
 | **Situação** | ✅ É a versão que recebe atualizações |
 
-### 🆕 Novidade mais recente: ajustar foto, banner e ícone do servidor
+### 🆕 Novidade mais recente: emojis do Discord aparecem de verdade
+
+Emojis personalizados enviados por bots e webhooks (`<:nome:id>` e `<a:nome:id>`) agora aparecem como **imagem**, inclusive os animados, em vez de virarem texto `:nome:` ou uma tag crua.
+
+- funciona no texto das mensagens, títulos, descrições e campos de embed, botões e menus de bot;
+- emojis dentro de código (`` ` `` e blocos ``` ```) continuam como texto, do jeito certo;
+- emojis comuns (Unicode, como 😀 🎉 ❤️) usam a fonte de emoji do sistema.
+
+### 🖼️ Ajustar foto, banner e ícone do servidor
 
 Quando você escolhe **Trocar foto**, **Trocar banner** ou **Trocar ícone** (nas configurações do servidor), abre uma tela para ajeitar a imagem **antes** de enviar:
 
@@ -49,6 +57,7 @@ Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
 <details>
 <summary>🕓 Ver atualizações recentes</summary>
 
+- **0.3.10** — emojis personalizados aparecem como imagem nas mensagens, embeds e botões.
 - **0.3.9** — o ajuste de imagem (zoom e posição) agora também vale para o ícone do servidor.
 - **0.3.8** — ajuste de foto e banner do bot com zoom e posição.
 - **0.3.7** — status do bot (online, ausente, não perturbe, invisível).
@@ -70,7 +79,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
-      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.9)</b><br/>WebView — cara de Discord 💜
+      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.10)</b><br/>WebView — cara de Discord 💜
     </td>
   </tr>
   <tr>
@@ -149,7 +158,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
 ## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.9)
+versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.10)
 versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
 historico/                   📚 etapas 01 a 05 (protótipos)
 docs/imagens/                🖼️ imagens desta página

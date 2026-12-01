@@ -1,4 +1,25 @@
-# Alterações desta versão — 0.3.9
+# Alterações desta versão — 0.3.10
+
+## Emojis personalizados como imagem
+- Emojis de servidor enviados por bots e webhooks — `<:nome:id>` e `<a:nome:id>` — agora aparecem como **imagem** na conversa, inclusive os animados (GIF).
+- Antes eles eram convertidos em texto `:nome:` pelo renderizador; agora viram `<img>` apontando para `https://cdn.discordapp.com/emojis/{id}.{png|gif}`.
+- Vale para o texto das mensagens, títulos/descrições/campos de embed, botões e menus de bot.
+- Emojis dentro de código (`inline` e blocos ``` ```) continuam como texto, sem virar imagem.
+- Emojis Unicode (😀 🎉 ❤️) passaram a usar a fonte de emoji do sistema (Segoe UI Emoji / Noto Color Emoji).
+
+## Como funciona
+- `ui/web/app.js`: `renderContent` deixa de trocar a tag por `:nome:`; ela guarda o `<img class="emoji">` em um placeholder (como já era feito com código e links) para o markdown e a linkificação não estragarem o HTML, e restaura no fim.
+- `ui/web/app.css`: nova regra `.content .emoji` (1.375em, alinhada à linha) e fontes de emoji adicionadas ao `--font`.
+
+## Verificação
+- `node --check app.js` passou.
+- Teste manual do `renderContent` com emoji normal, animado, dentro de código, com menção e com link: todos renderizam como esperado.
+- `cargo check` e `cargo test` ainda não rodaram nesta máquina (sem toolchain Rust disponível).
+- Ainda não testado com o Discord real.
+
+---
+
+# Alterações da versão 0.3.9
 
 ## Ajuste de imagem no ícone do servidor
 - O botão **Trocar ícone** (Configurações do servidor → Visão geral) agora abre a mesma tela de ajuste usada na foto e no banner do bot.

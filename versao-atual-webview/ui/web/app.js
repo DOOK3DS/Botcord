@@ -1159,6 +1159,7 @@
   function renderContent(text) {
     const blocks = [];
     const inline = [];
+    const emojis = [];
     let s = esc(text || '');
     s = s.replace(/```([\s\S]*?)```/g, (_, code) => {
       blocks.push(code.replace(/^[a-zA-Z0-9+-]*\n/, ''));
@@ -1173,7 +1174,12 @@
       const channel = S.channels.find((c) => c.id === id);
       return `<span class="mention">#${esc(channel ? channel.name : 'canal')}</span>`;
     });
-    s = s.replace(/&lt;a?:(\w+):\d+&gt;/g, ':$1:');
+    s = s.replace(/&lt;(a)?:(\w+):(\d+)&gt;/g, (_, animated, name, id) => {
+      const ext = animated ? 'gif' : 'png';
+      emojis.push(`<img class="emoji" alt=":${name}:" title=":${name}:" data-fallback=":${name}:" draggable="false" ` +
+        `src="https://cdn.discordapp.com/emojis/${id}.${ext}?size=48&quality=lossless">`);
+      return `\u0002${emojis.length - 1}\u0002`;
+    });
     s = s.replace(/(https?:\/\/[^\s<]+)/g, (url) => `<a href="${url}" data-link="${url}">${url}</a>`);
     s = s.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/__([^_\n]+)__/g, '<u>$1</u>');
@@ -1183,6 +1189,7 @@
     s = s.replace(/\n/g, '<br>');
     s = s.replace(/\u0001(\d+)\u0001/g, (_, i) => `<code>${inline[Number(i)]}</code>`);
     s = s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<pre><code>${blocks[Number(i)].replace(/<br>/g, '\n')}</code></pre>`);
+    s = s.replace(/\u0002(\d+)\u0002/g, (_, i) => emojis[Number(i)]);
     return s;
   }
 
@@ -1541,12 +1548,12 @@
     return rows.filter((row) => Array.isArray(row.components)).map((row) =>
       '<div class="cmp-row">' + row.components.map((c) => {
         if (c.type === 2) {
-          const label = esc(c.label || 'Botão');
+          const label = renderContent(c.label || 'Botão');
           if (c.style === 5 && c.url) return `<a class="cmp-btn link" data-link="${esc(c.url)}">${label}</a>`;
           const styles = { 1: 'primary', 2: 'secondary', 3: 'success', 4: 'danger' };
           return `<button class="cmp-btn ${styles[c.style] || 'secondary'}" type="button" disabled>${label}</button>`;
         }
-        if (c.type === 3) return `<div class="cmp-select">${esc(c.placeholder || 'Selecione uma opção')}</div>`;
+        if (c.type === 3) return `<div class="cmp-select">${renderContent(c.placeholder || 'Selecione uma opção')}</div>`;
         return '';
       }).join('') + '</div>').join('');
   }
@@ -1843,6 +1850,10 @@
     $('messages').addEventListener('error', (event) => {
       const img = event.target;
       if (img.tagName === 'IMG' && img.dataset.fallback) {
+        if (img.classList.contains('emoji')) {
+          img.replaceWith(document.createTextNode(img.dataset.fallback));
+          return;
+        }
         const box = document.createElement('div');
         box.className = 'sticker-fallback';
         box.textContent = img.dataset.fallback;
