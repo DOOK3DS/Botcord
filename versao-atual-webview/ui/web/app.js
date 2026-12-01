@@ -369,7 +369,7 @@
       toast('Perfil do bot atualizado.');
     },
     profileImagePicked(data) {
-      openImageEditor(data.kind, data.dataUri);
+      openImageEditor(data.kind, data.dataUri, data.guildId);
     },
     presenceChanged(data) {
       if (PRESENCE_TEXT[data.status]) {
@@ -558,11 +558,12 @@
     renderAll();
   }
 
-  // Ajuste de foto e banner: a imagem se move dentro da área e tem zoom, como no Discord.
-  // As contas (escala, deslocamento e recorte) são as mesmas do Rust (image_edit.rs).
-  const IMAGE_FRAME = { avatar: [240, 240], banner: [400, 142] };
-  const IMAGE_OUTPUT = { avatar: [512, 512], banner: [960, 340] };
-  const EDITOR = { kind: null, img: null, natural: [1, 1], zoom: 1, offset: [0, 0], drag: null };
+  // Ajuste de imagem: a imagem se move dentro da área e tem zoom, como no Discord.
+  // O mesmo editor serve para foto do bot, banner do bot e ícone do servidor.
+  const IMAGE_FRAME = { avatar: [240, 240], banner: [400, 142], guild_icon: [240, 240] };
+  const IMAGE_OUTPUT = { avatar: [512, 512], banner: [960, 340], guild_icon: [512, 512] };
+  const IMAGE_TITLE = { avatar: 'Ajustar foto do bot', banner: 'Ajustar banner do bot', guild_icon: 'Ajustar ícone do servidor' };
+  const EDITOR = { kind: null, img: null, natural: [1, 1], zoom: 1, offset: [0, 0], drag: null, guildId: null };
 
   function editorScale() {
     const [fw, fh] = IMAGE_FRAME[EDITOR.kind];
@@ -601,12 +602,13 @@
     $('image-zoom-label').textContent = `Zoom ${Math.round(EDITOR.zoom * 100)}%`;
   }
 
-  function openImageEditor(kind, dataUri) {
+  function openImageEditor(kind, dataUri, guildId) {
     if (!IMAGE_FRAME[kind]) return;
     const img = new Image();
     img.onload = () => {
       EDITOR.kind = kind;
       EDITOR.img = img;
+      EDITOR.guildId = guildId || null;
       EDITOR.natural = [img.naturalWidth, img.naturalHeight];
       EDITOR.zoom = 1;
       EDITOR.offset = [0, 0];
@@ -614,10 +616,10 @@
       const frame = $('image-frame');
       frame.style.width = fw + 'px';
       frame.style.height = fh + 'px';
-      frame.classList.toggle('round', kind === 'avatar');
+      frame.classList.toggle('round', kind === 'avatar' || kind === 'guild_icon');
       frame.classList.toggle('wide', kind === 'banner');
       $('image-src').src = dataUri;
-      $('image-title').textContent = kind === 'avatar' ? 'Ajustar foto do bot' : 'Ajustar banner do bot';
+      $('image-title').textContent = IMAGE_TITLE[kind] || 'Ajustar imagem';
       $('image-layer').classList.remove('hidden');
       renderImageEditor();
     };
@@ -630,6 +632,7 @@
     EDITOR.kind = null;
     EDITOR.img = null;
     EDITOR.drag = null;
+    EDITOR.guildId = null;
   }
 
   function saveImageEditor() {
@@ -651,7 +654,12 @@
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(EDITOR.img, sx, sy, sw, sh, 0, 0, ow, oh);
-    send({ type: 'saveProfileImage', kind, dataUri: canvas.toDataURL('image/png') });
+    const dataUri = canvas.toDataURL('image/png');
+    if (kind === 'guild_icon') {
+      send({ type: 'saveGuildIcon', guildId: EDITOR.guildId, dataUri });
+    } else {
+      send({ type: 'saveProfileImage', kind, dataUri });
+    }
     closeImageEditor();
     toast('Enviando imagem…');
   }

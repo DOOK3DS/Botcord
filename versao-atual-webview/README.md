@@ -34,6 +34,13 @@ Cliente desktop nativo para controlar **uma conta de bot do Discord** através d
 - Avatar e banner mantêm prévias separadas enquanto a janela permanece aberta.
 - O envio continua usando o endpoint oficial já usado pela versão anterior.
 
+### Ajuste de imagem (foto, banner e ícone do servidor)
+
+- Foto do bot, banner do bot e ícone do servidor passam pela mesma tela de recorte antes do envio.
+- Arraste a imagem para posicionar e use o zoom de 100% a 400%; foto e ícone têm prévia circular.
+- Saídas: foto em 512×512, banner em 960×340 e ícone do servidor em 512×512.
+- O recorte é calculado no JavaScript (`app.js`) e enviado ao Rust em PNG. O upload continua nos endpoints oficiais (`PATCH /users/@me` e `PATCH /guilds/{id}`).
+
 ### Recursos preservados
 
 - Interface em HTML, CSS e JavaScript (`ui/web/`) dentro de um WebView (WebView2 no Windows), com o back-end em Rust. Sem Electron.

@@ -7,7 +7,7 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 ---
 
-## ⭐ A versão de agora — 0.3.8 (WebView)
+## ⭐ A versão de agora — 0.3.9 (WebView)
 
 **É nesta que a gente mexe todo dia.** Se você vai usar, testar ou acompanhar o projeto, comece por aqui:
 
@@ -15,19 +15,19 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 | | |
 |---|---|
-| **Versão** | 0.3.8 |
+| **Versão** | 0.3.9 |
 | **Como a tela é feita** | HTML + CSS + JavaScript dentro de um WebView (WebView2 no Windows) |
 | **Motor** | Rust — sem Electron |
 | **Situação** | ✅ É a versão que recebe atualizações |
 
-### 🆕 Novidade mais recente: ajustar foto e banner
+### 🆕 Novidade mais recente: ajustar foto, banner e ícone do servidor
 
-Quando você escolhe **Trocar foto** ou **Trocar banner**, abre uma tela para ajeitar a imagem **antes** de enviar:
+Quando você escolhe **Trocar foto**, **Trocar banner** ou **Trocar ícone** (nas configurações do servidor), abre uma tela para ajeitar a imagem **antes** de enviar:
 
 - arraste a imagem para posicionar onde quiser;
 - use o zoom de **100% a 400%** (botões **−** e **+** ou a barra);
-- a foto aparece em círculo, igual no Discord; o banner aparece já na proporção final;
-- **Salvar** envia o recorte (foto em **512×512**, banner em **960×340**);
+- a foto e o ícone do servidor aparecem em círculo, igual no Discord; o banner aparece já na proporção final;
+- **Salvar** envia o recorte (foto em **512×512**, banner em **960×340**, ícone do servidor em **512×512**);
 - **Cancelar** descarta tudo e a tecla **Esc** fecha a tela.
 
 Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
@@ -39,7 +39,7 @@ Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
 - canais de texto, anúncios e canais de voz;
 - ler as últimas **50 mensagens** e enviar mensagens de texto;
 - enviar arquivos e vídeos como anexos;
-- trocar **foto**, **banner** e **nome** do bot;
+- trocar **foto**, **banner** e **nome** do bot, e o **ícone do servidor**;
 - mensagens privadas e lista de membros (quem está online ou não);
 - entrar na chamada de voz;
 - lembrar o token com segurança no computador.
@@ -49,6 +49,7 @@ Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
 <details>
 <summary>🕓 Ver atualizações recentes</summary>
 
+- **0.3.9** — o ajuste de imagem (zoom e posição) agora também vale para o ícone do servidor.
 - **0.3.8** — ajuste de foto e banner do bot com zoom e posição.
 - **0.3.7** — status do bot (online, ausente, não perturbe, invisível).
 
@@ -69,7 +70,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
-      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.8)</b><br/>WebView — cara de Discord 💜
+      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.9)</b><br/>WebView — cara de Discord 💜
     </td>
   </tr>
   <tr>
@@ -148,7 +149,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
 ## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.8)
+versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.9)
 versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
 historico/                   📚 etapas 01 a 05 (protótipos)
 docs/imagens/                🖼️ imagens desta página

@@ -53,6 +53,8 @@ enum WebMessage {
     LoadAccess { guild_id: String },
     Admin { guild_id: String, action: AdminAction },
     PickGuildIcon { guild_id: String },
+    /// Envia o recorte do ícone do servidor (PNG em data URI) para o upload.
+    SaveGuildIcon { guild_id: String, data_uri: String },
     JoinVoice { guild_id: String, channel_id: String },
     LeaveVoice { guild_id: String },
     SetSelfState { muted: bool, deafened: bool },
@@ -83,12 +85,16 @@ impl Shell {
     }
 
     /// Lê a imagem escolhida e pede à interface que abra o editor de ajuste.
-    fn open_image_for_edit(&self, kind: &str, path: &std::path::Path) {
+    /// `guild_id` só é usado no ícone de servidor, para saber onde salvar o recorte.
+    fn open_image_for_edit(&self, kind: &str, path: &std::path::Path, guild_id: Option<&str>) {
         match image_data_uri(path) {
-            Ok(data_uri) => self.emit(json!({
-                "kind": "profileImagePicked",
-                "data": { "kind": kind, "dataUri": data_uri }
-            })),
+            Ok(data_uri) => {
+                let mut data = json!({ "kind": kind, "dataUri": data_uri });
+                if let Some(guild_id) = guild_id {
+                    data["guildId"] = json!(guild_id);
+                }
+                self.emit(json!({ "kind": "profileImagePicked", "data": data }))
+            }
             Err(error) => self.error(error),
         }
     }
@@ -138,9 +144,9 @@ impl Shell {
             WebMessage::Admin { guild_id, action } => self.with_token(|token| {
                 self.send(UiCommand::Admin { token, guild_id, action });
             }),
-            WebMessage::PickGuildIcon { guild_id } => self.with_token(|token| {
+            WebMessage::PickGuildIcon { guild_id } => self.with_token(|_| {
                 if let Some(path) = pick_image("Escolher ícone do servidor") {
-                    self.send(UiCommand::GuildIcon { token, guild_id, path });
+                    self.open_image_for_edit("guild_icon", &path, Some(&guild_id));
                 }
             }),
             WebMessage::LoadRoles { guild_id } => self.with_token(|token| {
@@ -168,7 +174,7 @@ impl Shell {
             }),
             WebMessage::UpdateAvatar => self.with_token(|_| {
                 if let Some(path) = pick_image("Escolher foto do bot") {
-                    self.open_image_for_edit("avatar", &path);
+                    self.open_image_for_edit("avatar", &path, None);
                 }
             }),
             WebMessage::SaveProfileImage { kind, data_uri } => self.with_token(|token| {
@@ -178,9 +184,15 @@ impl Shell {
                     Err(error) => self.error(error),
                 }
             }),
+            WebMessage::SaveGuildIcon { guild_id, data_uri } => self.with_token(|token| {
+                match save_profile_image("guild_icon", &data_uri) {
+                    Ok(path) => self.send(UiCommand::GuildIcon { token, guild_id, path }),
+                    Err(error) => self.error(error),
+                }
+            }),
             WebMessage::UpdateBanner => self.with_token(|_| {
                 if let Some(path) = pick_image("Escolher banner do bot") {
-                    self.open_image_for_edit("banner", &path);
+                    self.open_image_for_edit("banner", &path, None);
                 }
             }),
             WebMessage::UpdateName { name } => {
@@ -291,7 +303,7 @@ fn image_data_uri(path: &std::path::Path) -> Result<String, String> {
 /// Grava o recorte (PNG em data URI) num arquivo temporário para o worker enviar ao Discord.
 fn save_profile_image(kind: &str, data_uri: &str) -> Result<std::path::PathBuf, String> {
     use base64::Engine;
-    if kind != "avatar" && kind != "banner" {
+    if kind != "avatar" && kind != "banner" && kind != "guild_icon" {
         return Err("Tipo de imagem desconhecido.".to_owned());
     }
     let encoded = data_uri
@@ -420,6 +432,8 @@ mod tests {
             r#"{"type":"uploadFile","channelId":"2","caption":""}"#,
             r#"{"type":"updateAvatar"}"#,
             r#"{"type":"updateBanner"}"#,
+            r#"{"type":"saveProfileImage","kind":"avatar","dataUri":"data:image/png;base64,AAAA"}"#,
+            r#"{"type":"saveGuildIcon","guildId":"1","dataUri":"data:image/png;base64,AAAA"}"#,
             r#"{"type":"updateName","name":"Bot"}"#,
             r#"{"type":"fetchProfile","userId":"9"}"#,
             r#"{"type":"joinVoice","guildId":"1","channelId":"5"}"#,

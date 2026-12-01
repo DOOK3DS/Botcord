@@ -1,4 +1,25 @@
-# Alterações desta versão — 0.3.8
+# Alterações desta versão — 0.3.9
+
+## Ajuste de imagem no ícone do servidor
+- O botão **Trocar ícone** (Configurações do servidor → Visão geral) agora abre a mesma tela de ajuste usada na foto e no banner do bot.
+- Arraste a imagem para posicionar e use o zoom de **100% a 400%**, com os botões **−** e **+** ou a barra.
+- A prévia aparece em círculo, como no Discord, e o recorte final é salvo em **512×512**.
+- **Salvar** envia o recorte ao Discord. **Cancelar** descarta a escolha e a tecla **Esc** fecha a tela.
+- Limites: imagem original de até 10 MB; formatos PNG, JPG, GIF e WEBP.
+
+## Como funciona
+- Rust (`ui.rs`): o pedido `pickGuildIcon` passou a abrir o editor (`open_image_for_edit("guild_icon", …)`), guardando o `guildId`. O recorte chega por `saveGuildIcon`, é gravado em PNG temporário e segue pelo mesmo caminho de antes (`UiCommand::GuildIcon`).
+- Interface (`app.js`): o editor ganhou o tipo `guild_icon` (moldura quadrada de 240 px e saída 512×512) e reutiliza as mesmas contas de arrasto, zoom e recorte da foto e do banner.
+- O envio ao Discord não mudou: `discord.rs::update_guild_icon` continua convertendo o arquivo em PNG e chamando `PATCH /guilds/{id}`.
+
+## Verificação
+- Teste de desserialização da interface cobre `saveProfileImage` e `saveGuildIcon`.
+- `cargo check` e `cargo test` ainda não rodaram nesta máquina (sem toolchain Rust disponível).
+- Ainda não testado com o Discord real nem o envio do recorte do ícone.
+
+---
+
+# Alterações da versão 0.3.8
 
 ## Ajuste de foto e banner do bot
 - Ao escolher **Trocar foto** ou **Trocar banner**, abre uma tela para ajustar a imagem antes de enviar.
