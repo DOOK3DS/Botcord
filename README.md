@@ -1,24 +1,72 @@
-# Botcord — trajetória do aplicativo
+# Botcord
 
-Cliente de Discord em Rust (bot próprio com token oficial), com a história da interface.
-Cada pasta em `historico/` é uma etapa, na ordem em que foi feita.
+Cliente de Discord para **bots próprios**: você entra com o token de um bot criado no Developer Portal e usa o
+bot como se fosse uma conta, com servidores, canais, mensagens, mensagens privadas, membros e chamadas de voz.
 
-| Etapa | Pasta | Versão (Cargo) | Interface | Origem |
-|---|---|---|---|---|
-| 1 | `historico/01-botcord-0.2.0` | 0.2.0 | não verificado | Claude |
-| 2 | `historico/02-slint-preview-0.2.0` | 0.2.0 | Slint (preview) | Claude |
-| 3 | `historico/03-slint-shot-0.2.0` | 0.2.0 | Slint (captura) | Claude |
-| 4 | `historico/04-webview-0.2.0` | 0.2.0 | WebView (HTML/CSS) | Claude |
-| 5 | `historico/05-webview-0.3.0` | 0.3.0 | WebView — design aprovado | Claude |
-| 6 | `historico/06-gpui-chatgpt-v15.1-0.3.1` | 0.3.1 | GPUI | ChatGPT (sem regressões de compilação corrigidas) |
-| 7 | `historico/07-gpui-intermediaria-0.3.1` | 0.3.1 | GPUI | Claude (intermediária, origem a confirmar) |
-| 8 | `historico/08-gpui-v15.1-corrigida-0.3.1` | 0.3.1 | GPUI — compila | Claude (correção da v15.1) |
-| 9 | `historico/09-gpui-v15.2-redesenho-0.3.2` | 0.3.2 | GPUI — redesenho com regressões | Claude |
+> Use somente tokens de bots oficiais criados no Developer Portal do Discord. O app não aceita nem foi feito para
+> contas de usuário.
 
-Pastas de apoio:
-- `relatorios/`: handoffs e o relatório da situação da interface (`RELATORIO-SITUACAO-INTERFACE.md`).
-- `tooling/`: scripts de captura e a sonda de teste.
-- `capturas/`: telas de referência (WebView aprovado, versões Slint, GPUI).
+## Versões
 
-Não incluído: `target/` (build), logs de compilação e testes, arquivos `.zip`, executáveis e o código de terceiros do Project Phoenix (`vendor/`, enviado pelo usuário como base de referência).
-Nenhum token de bot está presente nestes arquivos.
+| Versão | Pasta | Estado |
+|---|---|---|
+| **Atual — WebView** | [`versao-atual-webview/`](versao-atual-webview/) | Recebe atualizações |
+| Descontinuada — GPUI | [`versao-descontinuada-gpui/`](versao-descontinuada-gpui/) | Só para estudo e correções de design |
+| Etapas antigas | [`historico/`](historico/) | Protótipos iniciais (Slint e WebView) |
+
+A versão atual usa uma janela nativa do Windows (WebView2) com a interface em HTML, CSS e JavaScript, e um
+núcleo em Rust para conexão com o Discord, áudio e voz.
+
+## Evolução do design
+
+Cada imagem mostra um momento da trajetória do projeto.
+
+### Entrada no app — WebView (atual)
+![Tela de entrada do Botcord na versão WebView](docs/imagens/01-webview-entrada.png)
+
+### Protótipo inicial — Slint
+![Protótipo inicial em Slint](docs/imagens/02-slint-inicial.png)
+
+### Design aprovado — WebView
+![Design aprovado no WebView](docs/imagens/03-webview-design-aprovado.png)
+
+### Tentativa com GPUI — redesenho
+![Redesenho em GPUI](docs/imagens/04-gpui-redesenho.png)
+
+### Perfil do bot — GPUI
+![Perfil do bot em GPUI, com troca de foto e banner](docs/imagens/05-gpui-perfil.png)
+
+## O que o app faz
+
+- Entrada com token de bot. O token fica no Gerenciador de Credenciais do Windows, nunca em arquivos de configuração.
+- Lista de servidores, categorias e canais de texto e de voz.
+- Mensagens com anexos, respostas, embeds e figurinhas.
+- Mensagens privadas.
+- Lista de membros agrupada por cargo, com status.
+- Chamadas de voz pelo próprio bot, com opções de microfone, saída de áudio e supressão de ruído.
+- Perfil do bot: troca de foto, banner e nome.
+- Painel de administração para servidores em que o bot tem permissão.
+
+## Estrutura do repositório
+
+```
+versao-atual-webview/        versão em desenvolvimento (WebView)
+versao-descontinuada-gpui/   etapas 06 a 12, com interface GPUI
+historico/                   etapas 01 a 05 (protótipos iniciais)
+docs/imagens/                imagens desta página
+relatorios/                  handoffs e relatórios de situação
+tooling/                     scripts de captura de tela e sondas de teste
+capturas/                    telas de referência
+```
+
+## Como compilar (Windows)
+
+1. Instale o Rust (rustup) e o Visual Studio Build Tools com a carga de trabalho C++.
+2. Entre em `versao-atual-webview/` e rode `INSTALAR-E-COMPILAR.bat`, ou use `cargo build --release`.
+3. Abra o executável gerado e cole o token do seu bot.
+
+## Segurança
+
+- O token nunca vai para logs nem para o arquivo `voz.log`.
+- Nenhum token de bot está presente neste repositório.
+- Arquivos de build (`target/`), logs de compilação, executáveis e arquivos `.zip` não são versionados.
