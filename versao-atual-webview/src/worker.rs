@@ -228,7 +228,11 @@ pub fn spawn(
                                 }
                                 UiCommand::GuildIcon { token, guild_id, path } => {
                                     match DiscordApi::new(token).update_guild_icon(&guild_id, &path).await {
-                                        Ok(_) => {
+                                        Ok(value) => {
+                                            // Atualiza o ícone na tela sem precisar reconectar.
+                                            if let Ok(guild) = serde_json::from_value::<crate::models::Guild>(value) {
+                                                let _ = events.send(UiEvent::GuildUpsert(guild));
+                                            }
                                             let message = "Ícone do servidor atualizado.".to_owned();
                                             let _ = events.send(UiEvent::AdminDone { guild_id, message });
                                             Ok(())

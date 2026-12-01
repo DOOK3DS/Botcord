@@ -11,6 +11,7 @@
 - Rust (`ui.rs`): o pedido `pickGuildIcon` passou a abrir o editor (`open_image_for_edit("guild_icon", …)`), guardando o `guildId`. O recorte chega por `saveGuildIcon`, é gravado em PNG temporário e segue pelo mesmo caminho de antes (`UiCommand::GuildIcon`).
 - Interface (`app.js`): o editor ganhou o tipo `guild_icon` (moldura quadrada de 240 px e saída 512×512) e reutiliza as mesmas contas de arrasto, zoom e recorte da foto e do banner.
 - O envio ao Discord não mudou: `discord.rs::update_guild_icon` continua convertendo o arquivo em PNG e chamando `PATCH /guilds/{id}`.
+- Após salvar, o ícone novo aparece na tela na hora (o worker emite `GuildUpsert` com o servidor atualizado), sem precisar reconectar.
 
 ## Verificação
 - Teste de desserialização da interface cobre `saveProfileImage` e `saveGuildIcon`.
