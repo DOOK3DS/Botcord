@@ -7,7 +7,7 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 ---
 
-## ⭐ A versão de agora — 0.3.10 (WebView)
+## ⭐ A versão de agora — 0.3.14 (WebView)
 
 **É nesta que a gente mexe todo dia.** Se você vai usar, testar ou acompanhar o projeto, comece por aqui:
 
@@ -15,18 +15,20 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 | | |
 |---|---|
-| **Versão** | 0.3.10 |
+| **Versão** | 0.3.14 |
 | **Como a tela é feita** | HTML + CSS + JavaScript dentro de um WebView (WebView2 no Windows) |
 | **Motor** | Rust — sem Electron |
 | **Situação** | ✅ É a versão que recebe atualizações |
 
-### 🆕 Novidade mais recente: emojis do Discord aparecem de verdade
+### 🆕 Novidade mais recente: perfil com placa, moldura e painel do usuário
 
-Emojis personalizados enviados por bots e webhooks (`<:nome:id>` e `<a:nome:id>`) agora aparecem como **imagem**, inclusive os animados, em vez de virarem texto `:nome:` ou uma tag crua.
+A interface ficou mais parecida com o Discord:
 
-- funciona no texto das mensagens, títulos, descrições e campos de embed, botões e menus de bot;
-- emojis dentro de código (`` ` `` e blocos ``` ```) continuam como texto, do jeito certo;
-- emojis comuns (Unicode, como 😀 🎉 ❤️) usam a fonte de emoji do sistema.
+- **placa de identificação (nameplate):** quem tem placa aparece com a imagem dela no fundo da linha da lista de membros e em uma faixa no perfil;
+- **moldura do avatar:** a decoração de perfil aparece por cima da foto, inclusive no seu próprio avatar;
+- **painel do usuário** no rodapé da lista de canais, com microfone, fone e engrenagem no estilo do Discord;
+- **lista de servidores** com cantos arredondados, pastas com nome e cor e ordem estável ao entrar e sair;
+- **emojis personalizados** continuam aparecendo como imagem nas mensagens, embeds e botões.
 
 ### 🖼️ Ajustar foto, banner e ícone do servidor
 
@@ -57,6 +59,10 @@ Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
 <details>
 <summary>🕓 Ver atualizações recentes</summary>
 
+- **0.3.14** — placa de identificação na lista de membros e moldura de avatar no perfil.
+- **0.3.13** — alinhamento da lateral de servidores e limpeza das marcas de arraste.
+- **0.3.12** — ordem dos servidores na lateral e pastas com nome e cor.
+- **0.3.11** — lista de servidores com cantos arredondados, como no Discord.
 - **0.3.10** — emojis personalizados aparecem como imagem nas mensagens, embeds e botões.
 - **0.3.9** — o ajuste de imagem (zoom e posição) agora também vale para o ícone do servidor.
 - **0.3.8** — ajuste de foto e banner do bot com zoom e posição.
@@ -79,7 +85,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
-      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.10)</b><br/>WebView — cara de Discord 💜
+      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.14)</b><br/>WebView — cara de Discord 💜
     </td>
   </tr>
   <tr>
@@ -158,7 +164,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
 ## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.10)
+versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.14)
 versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
 historico/                   📚 etapas 01 a 05 (protótipos)
 docs/imagens/                🖼️ imagens desta página
