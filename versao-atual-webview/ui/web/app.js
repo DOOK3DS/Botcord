@@ -285,6 +285,7 @@
   const handlers = {
     connected(user) {
       S.me = user;
+      noteCosmetics(user.id, user);
       S.screen = 'app';
       S.online = false;
       $('connect-btn').disabled = false;
@@ -1896,7 +1897,11 @@
       const color = roleColor(member);
       const style = color ? ` style="color:${color}"` : '';
       const offlineClass = status === 'offline' || status === 'invisible' ? ' offline' : '';
-      return `<div class="member${offlineClass}" data-user="${esc(member.userId)}">` +
+      // Placa de identificação: a imagem da placa vira o fundo da linha do membro, como no Discord.
+      const plate = (S.cosmetics[member.userId] || {}).nameplate;
+      const plateClass = plate ? ' has-plate' : '';
+      const plateStyle = plate ? ` style="background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28)),url('${esc(plate)}')"` : '';
+      return `<div class="member${offlineClass}${plateClass}" data-user="${esc(member.userId)}"${plateStyle}>` +
         avatarHtml(member.userId, member.name, member.avatar, status) +
         `<span class="mname"${style}>${esc(member.name)}</span>${member.bot ? '<span class="bot-tag">APP</span>' : ''}</div>`;
     };

@@ -1,20 +1,18 @@
-# Alterações desta versão — 0.3.14
+# Alterações desta versão — 0.3.15
 
-## Painel do usuário, no estilo do Discord
-- Avatar com bolinha de status (clique no avatar para mudar o status).
-- Nome e situação embaixo, em duas linhas.
-- Botões: microfone com seta ao lado (abre as opções de áudio), fone e engrenagem.
-- O botão de status separado foi removido; o status agora fica no avatar.
+## Placa de identificação (nameplate)
+- Na lista de membros, quem tem placa mostra a imagem da placa como fundo da linha, com o nome por cima.
+- No perfil (popout), a placa aparece como faixa com o nome da placa.
+- Os dados vêm do campo `collectibles.nameplate` do Discord (documentado oficialmente).
 
-## Molduras e placas de identificação dos outros usuários
-- **Moldura do avatar:** aparece sobre a foto nas mensagens, na lista de membros e no perfil, quando o usuário tem uma.
-- **Placa de identificação (nameplate):** aparece como faixa no perfil, com o nome da placa.
-- As informações vêm dos dados que o Discord envia para cada usuário (`avatar_decoration_data` e `collectibles`). Os dados chegam pelo Gateway (mensagens e membros) e pelo perfil.
+## Moldura do avatar
+- A moldura do seu próprio avatar (painel do bot) agora também aparece, porque os dados do usuário conectado passam a ser registrados ao entrar.
+- Molduras dos outros membros aparecem quando o Discord envia `avatar_decoration_data` junto com o membro.
 
-## Ainda não feito
-- **Efeitos de perfil:** não estão nos dados que o app recebe hoje. Precisariam de outra consulta ao Discord; fica para uma próxima versão.
+## Efeitos de perfil: não disponível
+- Os efeitos de perfil (como a animação de folhas em volta do cartão) não estão na documentação pública do Discord para bots. Por isso o app não consegue buscar esses dados de forma confiável. Não foi implementado.
 
 ## Verificação
 - `cargo check` passa.
-- Painel do usuário testado no navegador, sem erros de JavaScript.
-- Molduras e placas ainda não testadas com dados reais do Discord. Se algum usuário tiver uma e ela não aparecer, o próximo passo é conferir os dados que chegam.
+- Interface testada no navegador: sem erros de JavaScript ao registrar moldura e placa.
+- Placa e moldura de outros usuários ainda não conferidas com dados reais do Discord.
