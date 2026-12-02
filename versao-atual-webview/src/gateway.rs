@@ -721,6 +721,17 @@ fn send_voice_state(state: &Value, events: &Sender<UiEvent>) {
     });
 }
 
+/// O Discord manda moldura e placa no próprio objeto do membro (o que vale
+/// naquele servidor); o objeto `user` só traz o dado global às vezes. Lemos os
+/// dois níveis, dando preferência ao do membro.
+fn cosmetic(value: &Value, user: &Value, key: &str) -> Option<serde_json::Value> {
+    value
+        .get(key)
+        .filter(|item| !item.is_null())
+        .or_else(|| user.get(key).filter(|item| !item.is_null()))
+        .cloned()
+}
+
 fn parse_member(value: &Value) -> Option<Member> {
     let user = &value["user"];
     let user_id = user["id"].as_str()?.to_owned();
@@ -742,8 +753,8 @@ fn parse_member(value: &Value) -> Option<Member> {
         roles,
         bot: user["bot"].as_bool().unwrap_or(false),
         status: "offline".to_owned(),
-        avatar_decoration_data: user.get("avatar_decoration_data").filter(|value| !value.is_null()).cloned(),
-        collectibles: user.get("collectibles").filter(|value| !value.is_null()).cloned(),
+        avatar_decoration_data: cosmetic(value, user, "avatar_decoration_data"),
+        collectibles: cosmetic(value, user, "collectibles"),
     })
 }
 
@@ -751,4 +762,40 @@ fn parse_presence(value: &Value) -> Option<(String, String)> {
     let user_id = value["user"]["id"].as_str()?.to_owned();
     let status = value["status"].as_str().unwrap_or("offline").to_owned();
     Some((user_id, status))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_member;
+    use serde_json::json;
+
+    #[test]
+    fn parse_member_le_moldura_e_placa_do_nivel_do_membro() {
+        let value = json!({
+            "user": { "id": "1", "username": "ana", "avatar": "abc" },
+            "roles": [],
+            "avatar_decoration_data": { "asset": "a_1", "sku_id": "22" },
+            "collectibles": { "nameplate": { "asset": "nameplates/x/", "sku_id": "3" } }
+        });
+        let member = parse_member(&value).expect("membro válido");
+        assert_eq!(member.avatar_decoration_data.expect("moldura")["asset"], "a_1");
+        assert_eq!(member.collectibles.expect("placa")["nameplate"]["sku_id"], "3");
+    }
+
+    #[test]
+    fn parse_member_usa_o_objeto_do_usuario_como_alternativa() {
+        let value = json!({
+            "user": {
+                "id": "2",
+                "username": "bia",
+                "avatar": null,
+                "avatar_decoration_data": { "asset": "b_2" }
+            },
+            "avatar_decoration_data": null,
+            "collectibles": null
+        });
+        let member = parse_member(&value).expect("membro válido");
+        assert_eq!(member.avatar_decoration_data.expect("moldura")["asset"], "b_2");
+        assert!(member.collectibles.is_none());
+    }
 }

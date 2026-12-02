@@ -7,7 +7,7 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 ---
 
-## ⭐ A versão de agora — 0.3.14 (WebView)
+## ⭐ A versão de agora — 0.3.15 (WebView)
 
 **É nesta que a gente mexe todo dia.** Se você vai usar, testar ou acompanhar o projeto, comece por aqui:
 
@@ -15,17 +15,18 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 | | |
 |---|---|
-| **Versão** | 0.3.14 |
+| **Versão** | 0.3.15 |
 | **Como a tela é feita** | HTML + CSS + JavaScript dentro de um WebView (WebView2 no Windows) |
 | **Motor** | Rust — sem Electron |
 | **Situação** | ✅ É a versão que recebe atualizações |
 
-### 🆕 Novidade mais recente: perfil com placa, moldura e painel do usuário
+### 🆕 Novidade mais recente: moldura, placa e menu do usuário no estilo do Discord
 
-A interface ficou mais parecida com o Discord:
+A interface ficou mais parecida com o Discord (e com o projeto Phoenix, usado como referência):
 
-- **placa de identificação (nameplate):** quem tem placa aparece com a imagem dela no fundo da linha da lista de membros e em uma faixa no perfil;
-- **moldura do avatar:** a decoração de perfil aparece por cima da foto, inclusive no seu próprio avatar;
+- **moldura do avatar:** agora aparece também nos outros usuários, com 1,2x o tamanho do avatar; molduras animadas se movem quando o ponteiro passa por cima;
+- **placa de identificação (nameplate):** gradiente na cor da paleta e imagem alinhada à direita, com fade perto do texto, na lista de membros e no perfil;
+- **menu do usuário** com clique direito: ver perfil, mencionar, mensagem privada, copiar ID e cargos com marca de seleção;
 - **painel do usuário** no rodapé da lista de canais, com microfone, fone e engrenagem no estilo do Discord;
 - **lista de servidores** com cantos arredondados, pastas com nome e cor e ordem estável ao entrar e sair;
 - **emojis personalizados** continuam aparecendo como imagem nas mensagens, embeds e botões.
@@ -59,6 +60,7 @@ Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
 <details>
 <summary>🕓 Ver atualizações recentes</summary>
 
+- **0.3.15** — moldura e placa dos outros usuários corrigidas, visual do Phoenix e menu do usuário.
 - **0.3.14** — placa de identificação na lista de membros e moldura de avatar no perfil.
 - **0.3.13** — alinhamento da lateral de servidores e limpeza das marcas de arraste.
 - **0.3.12** — ordem dos servidores na lateral e pastas com nome e cor.
@@ -85,7 +87,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
-      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.14)</b><br/>WebView — cara de Discord 💜
+      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.15)</b><br/>WebView — cara de Discord 💜
     </td>
   </tr>
   <tr>
@@ -164,7 +166,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
 ## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.14)
+versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.15)
 versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
 historico/                   📚 etapas 01 a 05 (protótipos)
 docs/imagens/                🖼️ imagens desta página

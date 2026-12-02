@@ -31,8 +31,9 @@ pub enum UiCommand {
     OpenDm { token: String, recipient_id: String },
     /// Perfil completo de um usuário (avatar, banner, nome global).
     FetchProfile { token: String, user_id: String },
-    /// Busca molduras e placas de identificação de vários usuários (um por vez, com pausa).
-    FetchCosmetics { token: String, user_ids: Vec<String> },
+    /// Busca molduras e placas de identificação de vários usuários, usando o
+    /// membro do servidor (um por vez, com pausa).
+    FetchCosmetics { token: String, guild_id: String, user_ids: Vec<String> },
     /// Quais permissões o bot tem neste servidor (define as abas da configuração).
     LoadAccess { token: String, guild_id: String },
     /// Ação de administração do servidor (canais, cargos, membros, banimentos).
@@ -66,6 +67,12 @@ pub enum UiEvent {
     /// Mensagem que o próprio bot enviou (o Gateway não ecoa as próprias mensagens).
     MessageSent(DiscordMessage),
     ProfileLoaded { user: DiscordUser },
+    /// Moldura/placa de um membro, lidas do objeto do membro no servidor.
+    CosmeticsLoaded {
+        user_id: String,
+        avatar_decoration_data: Option<serde_json::Value>,
+        collectibles: Option<serde_json::Value>,
+    },
     ProfileUpdated { user: DiscordUser, is_banner: bool },
     VoiceStatus { channel_id: Option<String>, connected: bool, text: String },
     /// Status de presença confirmado pelo Gateway (também usado na reconexão).

@@ -167,6 +167,13 @@ impl DiscordApi {
         self.get(&format!("/users/{user_id}")).await
     }
 
+    /// Membro de um servidor (`GET /guilds/{guild}/members/{user}`). É aqui que
+    /// o Discord manda `avatar_decoration_data` e `collectibles` do membro, que
+    /// valem naquele servidor e muitas vezes não vêm no objeto global do usuário.
+    pub async fn guild_member(&self, guild_id: &str, user_id: &str) -> Result<Value> {
+        self.get(&format!("/guilds/{guild_id}/members/{user_id}")).await
+    }
+
     pub async fn upload_file(&self, channel_id: &str, path: &Path, caption: &str) -> Result<DiscordMessage> {
         let bytes = tokio::fs::read(path)
             .await

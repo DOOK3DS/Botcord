@@ -69,31 +69,78 @@
     return `https://cdn.discordapp.com/avatars/${id}/${hash}.png?size=80`;
   }
 
+  // Cores das placas de identificação, iguais às do cliente do Discord/Phoenix.
+  const NAMEPLATE_PALETTE = {
+    crimson: '#900007', berry: '#893A99', sky: '#0080B7', teal: '#086460',
+    forest: '#2D5401', bubble_gum: '#DC3E97', violet: '#730BC8', cobalt: '#0131C2',
+    clover: '#047B20', lemon: '#F6CD12', white: '#FFFFFF', black: '#000000',
+  };
+
+  // Moldura: o Discord serve o item novo pela loja de colecionáveis e mantém o
+  // caminho antigo (avatar-decoration-presets) como alternativa.
+  function decoStill(data) {
+    const asset = data.asset;
+    const sku = data.sku_id || data.skuId;
+    if (sku) return `https://cdn.discordapp.com/media/v1/collectibles-shop/${sku}/static?asset=${encodeURIComponent(asset)}`;
+    return `https://cdn.discordapp.com/avatar-decoration-presets/${asset}.png?size=96&passthrough=false`;
+  }
+
+  function decoLegacy(data) {
+    return `https://cdn.discordapp.com/avatar-decoration-presets/${data.asset}.png?size=96&passthrough=false`;
+  }
+
+  // Só molduras animadas (asset começando com "a_") têm versão em movimento.
+  function decoAnimated(data) {
+    const asset = data.asset || '';
+    if (!asset.startsWith('a_')) return null;
+    return `https://cdn.discordapp.com/avatar-decoration-presets/${asset}.webp?size=96&animated=true`;
+  }
+
   // Avatar com iniciais por baixo: se a imagem não carregar, as iniciais aparecem.
-  // Guarda a moldura (avatar decoration) e a placa de identificação (nameplate) de um usuário.
-  // Os campos vêm do Discord em camelCase, como enviados pelo Rust.
+  // Guarda a moldura (avatar decoration) e a placa (nameplate) de um usuário.
+  // Os dados podem chegar pelo Gateway (nível do membro) ou pelo REST; nunca
+  // apagamos um dado bom só porque a outra fonte não mandou o campo.
   function noteCosmetics(id, user) {
     if (!id || !user) return;
-    const deco = user.avatarDecorationData && user.avatarDecorationData.asset;
-    const plate = user.collectibles && user.collectibles.nameplate;
+    const deco = user.avatarDecorationData && user.avatarDecorationData.asset ? user.avatarDecorationData : null;
+    const plate = user.collectibles && user.collectibles.nameplate && user.collectibles.nameplate.asset
+      ? user.collectibles.nameplate
+      : null;
+    const prev = S.cosmetics[id] || {};
     S.cosmetics[id] = {
-      decoration: deco ? `https://cdn.discordapp.com/avatar-decoration-presets/${deco}.png?size=96&passthrough=true` : null,
-      nameplate: plate && plate.asset ? `https://cdn.discordapp.com/assets/collectibles/${plate.asset}asset.png` : null,
-      plateLabel: (plate && plate.label) || '',
+      decoration: deco ? decoStill(deco) : prev.decoration || null,
+      decorationLegacy: deco ? decoLegacy(deco) : prev.decorationLegacy || null,
+      animation: deco ? decoAnimated(deco) : prev.animation || null,
+      nameplate: plate ? `https://cdn.discordapp.com/assets/collectibles/${plate.asset}static.png` : prev.nameplate || null,
+      plateLabel: (plate && plate.label) || prev.plateLabel || '',
+      palette: (plate && NAMEPLATE_PALETTE[plate.palette]) || prev.palette || null,
     };
   }
 
+  // O Gateway manda moldura/placa no próprio objeto do membro. Só consultamos o
+  // REST de quem chegou sem esses campos (cache antigo), para não gastar minutos
+  // da fila do worker com uma consulta por membro.
+  function cosmeticsKnown(member) {
+    return Boolean(member) && 'avatarDecorationData' in member && 'collectibles' in member;
+  }
+
   // Pede ao Rust a moldura e a placa dos membros que ainda não foram consultados nesta sessão.
-  function requestCosmetics(ids) {
+  function requestCosmetics(guildId, ids) {
     const fresh = ids.filter((id) => id && !S.cosmeticsAsked.has(id));
     if (!fresh.length) return;
     fresh.forEach((id) => S.cosmeticsAsked.add(id));
-    send({ type: 'fetchCosmetics', userIds: fresh.slice(0, 200) });
+    send({ type: 'fetchCosmetics', guildId: guildId || null, userIds: fresh.slice(0, 200) });
   }
 
   function decoHtml(id) {
     const cos = S.cosmetics[id];
-    return cos && cos.decoration ? `<img class="deco" src="${esc(cos.decoration)}" alt="" draggable="false" onerror="this.remove()">` : '';
+    if (!cos || !cos.decoration) return '';
+    const fallback = cos.decorationLegacy && cos.decorationLegacy !== cos.decoration
+      ? ` data-fallback="${esc(cos.decorationLegacy)}"`
+      : '';
+    const anim = cos.animation ? ` data-anim="${esc(cos.animation)}"` : '';
+    return `<img class="deco" src="${esc(cos.decoration)}" data-still="${esc(cos.decoration)}"${anim}${fallback} alt="" draggable="false" ` +
+      `onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;}else{this.remove();}">`;
   }
 
   function avatarHtml(id, name, hash, status, extraClass) {
@@ -409,6 +456,14 @@
       if (S.profile && S.profile.isMe) renderProfile();
       toast('Perfil do bot atualizado.');
     },
+    cosmeticsLoaded(data) {
+      noteCosmetics(data.userId, {
+        avatarDecorationData: data.avatarDecorationData,
+        collectibles: data.collectibles,
+      });
+      renderMembers();
+      if (S.profile && S.profile.userId === data.userId) renderProfile();
+    },
     guildLayout(data) {
       S.layout = { items: (data && data.items) || [] };
       renderGuilds();
@@ -472,7 +527,7 @@
     membersChunk(data) {
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
       for (const member of data.members) { entry.members.set(member.userId, member); noteCosmetics(member.userId, member); }
-      requestCosmetics(data.members.map((m) => m.userId));
+      requestCosmetics(data.guildId, data.members.filter((m) => !cosmeticsKnown(m)).map((m) => m.userId));
       for (const [userId, status] of data.presences) entry.presences.set(userId, status);
       S.members.set(data.guildId, entry);
       renderMembers();
@@ -481,7 +536,7 @@
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
       entry.members.set(data.member.userId, data.member);
       noteCosmetics(data.member.userId, data.member);
-      requestCosmetics([data.member.userId]);
+      if (!cosmeticsKnown(data.member)) requestCosmetics(data.guildId, [data.member.userId]);
       S.members.set(data.guildId, entry);
       renderMembers();
     },
@@ -1496,6 +1551,63 @@
     if (menu) menu.remove();
   }
 
+  // Menu de contexto do usuário (clique direito), no estilo do Phoenix/Discord.
+  function openUserMenu(userId, guildId, x, y) {
+    if (!userId) return;
+    closeCtxMenu();
+    const me = Boolean(S.me && S.me.id === userId);
+    const entry = guildId ? S.members.get(guildId) : null;
+    const member = entry ? entry.members.get(userId) : null;
+    const name = member ? member.name : userName(userId);
+    const access = guildId ? accessOf(guildId) : null;
+    const menu = document.createElement('div');
+    menu.className = 'ctx-menu user-menu';
+    menu.id = 'ctx-menu';
+    let html = `<div class="ctx-head">${avatarHtml(userId, name, member ? member.avatar : null)}` +
+      `<span>${esc(name)}</span></div>`;
+    html += `<button type="button" data-ctx="profile" data-user="${esc(userId)}">Ver perfil</button>`;
+    if (!me) {
+      html += `<button type="button" data-ctx="mention" data-user="${esc(userId)}">Mencionar</button>`;
+      html += `<button type="button" data-ctx="dm" data-user="${esc(userId)}">Mensagem privada</button>`;
+    }
+    html += `<button type="button" data-ctx="copy-id" data-user="${esc(userId)}">Copiar ID</button>`;
+    if (!me && access && access.manageRoles && guildId) {
+      const current = new Set(member ? member.roles : []);
+      const roles = S.roles
+        .filter((role) => role.id !== guildId && !role.managed)
+        .sort((a, b) => b.position - a.position);
+      if (roles.length) {
+        html += '<div class="ctx-sep"></div><div class="ctx-label">Cargos</div>';
+        html += roles.map((role) => {
+          const on = current.has(role.id);
+          const dot = role.color ? `<i class="ctx-dot" style="--c:${colorHex(role.color)}"></i>` : '';
+          return `<button type="button" data-ctx="role" data-guild="${esc(guildId)}" data-user="${esc(userId)}" ` +
+            `data-role="${esc(role.id)}">${dot}<span class="ctx-check">${on ? '✓' : ''}</span>${esc(role.name)}</button>`;
+        }).join('');
+      }
+    }
+    menu.innerHTML = html;
+    document.body.appendChild(menu);
+    menu.style.left = Math.max(8, Math.min(x, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, window.innerHeight - menu.offsetHeight - 8)) + 'px';
+  }
+
+  // Insere a menção no cursor do campo de mensagem.
+  function insertMention(userId) {
+    const input = $('composer-input');
+    if (!S.selectedChannel) {
+      toast('Abra um canal para mencionar alguém.', true);
+      return;
+    }
+    const mention = `<@${userId}> `;
+    const start = input.selectionStart ?? input.value.length;
+    const end = input.selectionEnd ?? start;
+    input.value = input.value.slice(0, start) + mention + input.value.slice(end);
+    input.focus();
+    input.selectionStart = input.selectionEnd = start + mention.length;
+    autosize();
+  }
+
   function dmName(dm) {
     if (dm.name) return dm.name;
     const names = (dm.recipients || []).map(displayName);
@@ -1718,6 +1830,13 @@
     return typeof value === 'number' && value ? '#' + value.toString(16).padStart(6, '0') : '#4e5058';
   }
 
+  // "#rrggbb" para "r,g,b", usado nos gradientes das placas.
+  function hexToRgb(hex) {
+    const value = String(hex || '').replace('#', '');
+    if (value.length !== 6) return '88,101,242';
+    return [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16)).join(',');
+  }
+
   // Forma de onda da mensagem de voz: barras proporcionais aos bytes em base64.
   function waveformHtml(waveform) {
     let bytes = [];
@@ -1909,10 +2028,14 @@
       const color = roleColor(member);
       const style = color ? ` style="color:${color}"` : '';
       const offlineClass = status === 'offline' || status === 'invisible' ? ' offline' : '';
-      // Placa de identificação: a imagem da placa vira o fundo da linha do membro, como no Discord.
-      const plate = (S.cosmetics[member.userId] || {}).nameplate;
+      // Placa de identificação: gradiente na cor da paleta + imagem da placa à
+      // direita, sumindo perto do texto (como no Phoenix).
+      const cos = S.cosmetics[member.userId] || {};
+      const plate = cos.nameplate;
       const plateClass = plate ? ' has-plate' : '';
-      const plateStyle = plate ? ` style="background-image:linear-gradient(rgba(0,0,0,.28),rgba(0,0,0,.28)),url('${esc(plate)}')"` : '';
+      const plateStyle = plate
+        ? ` style="--plate:${hexToRgb(cos.palette || '#5865f2')};--plate-url:url('${esc(plate)}')"`
+        : '';
       return `<div class="member${offlineClass}${plateClass}" data-user="${esc(member.userId)}"${plateStyle}>` +
         avatarHtml(member.userId, member.name, member.avatar, status) +
         `<span class="mname"${style}>${esc(member.name)}</span>${member.bot ? '<span class="bot-tag">APP</span>' : ''}</div>`;
@@ -1953,7 +2076,9 @@
       `<img src="${esc(avatarUrl(p.userId, hash))}" alt="" draggable="false" onerror="this.remove()"></div>` +
       `${decoHtml(p.userId)}<i class="status-dot ${esc(status)}"></i></div>`;
     const cos = S.cosmetics[p.userId] || {};
-    const plate = cos.nameplate ? `<div class="nameplate" style="background-image:url('${esc(cos.nameplate)}')"><span>${esc(cos.plateLabel || '')}</span></div>` : '';
+    const plate = cos.nameplate
+      ? `<div class="nameplate" style="--plate:${hexToRgb(cos.palette || '#5865f2')};--plate-url:url('${esc(cos.nameplate)}')"><span>${esc(cos.plateLabel || '')}</span></div>`
+      : '';
     const statusLabel = STATUS_TEXT[status] || 'Offline';
     let actions;
     if (p.isMe) {
@@ -2094,8 +2219,30 @@
     document.addEventListener('click', (event) => {
       const item = event.target.closest('[data-ctx]');
       if (item) {
-        if (item.dataset.ctx === 'settings') openFolderSettings(item.dataset.folder);
-        if (item.dataset.ctx === 'close-all') { S.openFolders.clear(); renderGuilds(); }
+        const ctx = item.dataset.ctx;
+        const userId = item.dataset.user;
+        if (ctx === 'settings') openFolderSettings(item.dataset.folder);
+        if (ctx === 'close-all') { S.openFolders.clear(); renderGuilds(); }
+        if (ctx === 'profile' && userId) openPopout(userId, event.clientX, event.clientY);
+        if (ctx === 'dm' && userId) send({ type: 'openDm', recipientId: userId });
+        if (ctx === 'mention' && userId) insertMention(userId);
+        if (ctx === 'copy-id' && userId) {
+          navigator.clipboard.writeText(userId).then(
+            () => toast('ID copiado.'),
+            () => toast('Não foi possível copiar o ID.', true),
+          );
+        }
+        if (ctx === 'role' && userId && item.dataset.role) {
+          const guildId = item.dataset.guild;
+          const entry = S.members.get(guildId);
+          const member = entry && entry.members.get(userId);
+          const roles = new Set(member ? member.roles : []);
+          const role = item.dataset.role;
+          if (roles.has(role)) roles.delete(role); else roles.add(role);
+          if (member) member.roles = [...roles];
+          renderMembers();
+          send({ type: 'admin', guildId, action: { action: 'setMemberRoles', userId, roles: [...roles] } });
+        }
         closeCtxMenu();
         return;
       }
@@ -2181,6 +2328,26 @@
       renderChatHeader();
       renderMembers();
     });
+
+    // Molduras animadas: o quadro em movimento só é baixado quando o ponteiro
+    // passa pelo avatar (economiza dados), como faz o cliente do Discord.
+    const decoHost = (node) => node && node.closest ? node.closest('.member, .user-id, .pop-avatar') : null;
+    const playDeco = (host, play) => {
+      const img = host.querySelector('img.deco');
+      if (!img || !img.dataset.anim) return;
+      const next = play ? img.dataset.anim : img.dataset.still;
+      if (next && img.getAttribute('src') !== next) img.setAttribute('src', next);
+    };
+    document.addEventListener('pointerover', (event) => {
+      const host = decoHost(event.target);
+      if (host) playDeco(host, true);
+    });
+    document.addEventListener('pointerout', (event) => {
+      const host = decoHost(event.target);
+      if (!host) return;
+      if (event.relatedTarget && host.contains(event.relatedTarget)) return;
+      playDeco(host, false);
+    });
     $('search-input').addEventListener('input', (event) => {
       S.search = event.target.value.trim().toLowerCase();
       renderMessages();
@@ -2239,6 +2406,23 @@
     $('members').addEventListener('click', (event) => {
       const row = event.target.closest('[data-user]');
       if (row) openPopout(row.dataset.user, event.clientX, event.clientY);
+    });
+    $('members').addEventListener('contextmenu', (event) => {
+      const row = event.target.closest('[data-user]');
+      if (!row) return;
+      event.preventDefault();
+      openUserMenu(row.dataset.user, S.selectedGuild, event.clientX, event.clientY);
+    });
+    $('me-card').addEventListener('contextmenu', (event) => {
+      if (!S.me) return;
+      event.preventDefault();
+      openUserMenu(S.me.id, S.selectedGuild, event.clientX, event.clientY);
+    });
+    $('messages').addEventListener('contextmenu', (event) => {
+      const user = event.target.closest('[data-user]');
+      if (!user || !user.dataset.user) return;
+      event.preventDefault();
+      openUserMenu(user.dataset.user, S.selectedGuild, event.clientX, event.clientY);
     });
 
     $('popout-layer').addEventListener('click', (event) => {

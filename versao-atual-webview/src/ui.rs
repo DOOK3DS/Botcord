@@ -50,7 +50,7 @@ enum WebMessage {
     SaveProfileImage { kind: String, data_uri: String },
     UpdateName { name: String },
     FetchProfile { user_id: String },
-    FetchCosmetics { user_ids: Vec<String> },
+    FetchCosmetics { guild_id: Option<String>, user_ids: Vec<String> },
     LoadAccess { guild_id: String },
     Admin { guild_id: String, action: AdminAction },
     PickGuildIcon { guild_id: String },
@@ -215,8 +215,12 @@ impl Shell {
             WebMessage::FetchProfile { user_id } => self.with_token(|token| {
                 self.send(UiCommand::FetchProfile { token, user_id });
             }),
-            WebMessage::FetchCosmetics { user_ids } => self.with_token(|token| {
-                self.send(UiCommand::FetchCosmetics { token, user_ids });
+            WebMessage::FetchCosmetics { guild_id, user_ids } => self.with_token(|token| {
+                self.send(UiCommand::FetchCosmetics {
+                    token,
+                    guild_id: guild_id.unwrap_or_default(),
+                    user_ids,
+                });
             }),
             WebMessage::JoinVoice { guild_id, channel_id } => {
                 let config = self.config();
