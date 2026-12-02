@@ -31,6 +31,8 @@ pub enum UiCommand {
     OpenDm { token: String, recipient_id: String },
     /// Perfil completo de um usuário (avatar, banner, nome global).
     FetchProfile { token: String, user_id: String },
+    /// Busca molduras e placas de identificação de vários usuários (um por vez, com pausa).
+    FetchCosmetics { token: String, user_ids: Vec<String> },
     /// Quais permissões o bot tem neste servidor (define as abas da configuração).
     LoadAccess { token: String, guild_id: String },
     /// Ação de administração do servidor (canais, cargos, membros, banimentos).

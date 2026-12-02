@@ -16,3 +16,8 @@
 - `cargo check` passa.
 - Interface testada no navegador: sem erros de JavaScript ao registrar moldura e placa.
 - Placa e moldura de outros usuários ainda não conferidas com dados reais do Discord.
+
+## Correção: molduras e placas dos membros (ainda 0.3.14)
+- Quando a lista de membros carrega, o app consulta, um por vez e com pausa de 350 ms, os dados de cada membro (até 200 por lista). Assim a placa e a moldura aparecem mesmo quando o Discord não manda esses dados no Gateway.
+- Membros que já foram consultados nesta sessão não são consultados de novo.
+- Em servidores grandes, as placas podem levar alguns minutos para aparecer por completo.

@@ -186,6 +186,17 @@ pub fn spawn(
                                         Err(error) => Err(error),
                                     }
                                 }
+                                UiCommand::FetchCosmetics { token, user_ids } => {
+                                    let api = DiscordApi::new(token);
+                                    for user_id in user_ids.into_iter().take(200) {
+                                        // Uma consulta por vez, com pausa, para não estourar o limite do Discord.
+                                        if let Ok(user) = api.user_profile(&user_id).await {
+                                            let _ = events.send(UiEvent::ProfileLoaded { user });
+                                        }
+                                        tokio::time::sleep(std::time::Duration::from_millis(350)).await;
+                                    }
+                                    Ok(())
+                                }
                                 UiCommand::UpdateName { token, name } => {
                                     match DiscordApi::new(token).update_bot_name(&name).await {
                                         Ok(user) => {

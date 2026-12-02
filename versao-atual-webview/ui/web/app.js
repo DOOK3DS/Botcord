@@ -83,6 +83,14 @@
     };
   }
 
+  // Pede ao Rust a moldura e a placa dos membros que ainda não foram consultados nesta sessão.
+  function requestCosmetics(ids) {
+    const fresh = ids.filter((id) => id && !S.cosmeticsAsked.has(id));
+    if (!fresh.length) return;
+    fresh.forEach((id) => S.cosmeticsAsked.add(id));
+    send({ type: 'fetchCosmetics', userIds: fresh.slice(0, 200) });
+  }
+
   function decoHtml(id) {
     const cos = S.cosmetics[id];
     return cos && cos.decoration ? `<img class="deco" src="${esc(cos.decoration)}" alt="" draggable="false" onerror="this.remove()">` : '';
@@ -176,6 +184,7 @@
     muted: false,
     deafened: false,
     presence: 'online', // online | idle | dnd | invisible
+    cosmeticsAsked: new Set(), // usuários já consultados (molduras e placas)
     cosmetics: {}, // userId -> moldura e placa de identificação (vindos do Discord)
     layout: { items: [] }, // ordem da lateral e pastas (guardadas no computador)
     openFolders: new Set(),
@@ -387,6 +396,7 @@
     },
     profileLoaded({ user }) {
       noteCosmetics(user.id, user);
+      renderMembers();
       if (S.profile && S.profile.userId === user.id) {
         S.profile.user = user;
         renderProfile();
@@ -462,6 +472,7 @@
     membersChunk(data) {
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
       for (const member of data.members) { entry.members.set(member.userId, member); noteCosmetics(member.userId, member); }
+      requestCosmetics(data.members.map((m) => m.userId));
       for (const [userId, status] of data.presences) entry.presences.set(userId, status);
       S.members.set(data.guildId, entry);
       renderMembers();
@@ -470,6 +481,7 @@
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
       entry.members.set(data.member.userId, data.member);
       noteCosmetics(data.member.userId, data.member);
+      requestCosmetics([data.member.userId]);
       S.members.set(data.guildId, entry);
       renderMembers();
     },
