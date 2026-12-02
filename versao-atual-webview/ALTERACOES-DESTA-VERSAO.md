@@ -1,4 +1,4 @@
-# Alterações desta versão — 0.3.15
+# Alterações desta versão — 0.3.14
 
 ## Placa de identificação (nameplate)
 - Na lista de membros, quem tem placa mostra a imagem da placa como fundo da linha, com o nome por cima.
