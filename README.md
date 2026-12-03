@@ -33,6 +33,7 @@ A interface ficou mais parecida com o Discord (e com o projeto Phoenix, usado co
 - **menu do usuário** com clique direito: ver perfil, mencionar, mensagem privada, copiar ID e cargos com marca de seleção;
 - **card inferior** no rodapé da lista de canais, no desenho do Discord: durante a call aparece o **painel de voz** (ping, *Voz conectada*, canal/servidor, supressão de ruído desativada e desconectar, mais câmera/tela/atividade desativados e o megafone) e embaixo o **painel do usuário** com o cartão da **placa de identificação**, microfone e saída em botões divididos (chevron abre os dispositivos) e a engrenagem;
 - **efeitos sonoros pelo microfone:** o megafone abre categorias, busca e lista de sons públicos do **Myinstants**; clicar toca o som **no fluxo do microfone da call**, para todos ouvirem (com o rodapé *Powered by Myinstants*);
+- **status do bot com a bolinha certa:** ao escolher Online, Ausente, Não perturbe ou Invisível, a bolinha muda na hora no card, na lista de membros e no cartão de perfil (antes só o texto mudava);
 - **lista de servidores** com cantos arredondados, pastas com nome e cor e ordem estável ao entrar e sair;
 - **emojis personalizados** continuam aparecendo como imagem nas mensagens, embeds e botões.
 

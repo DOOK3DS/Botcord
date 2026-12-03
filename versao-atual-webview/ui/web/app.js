@@ -45,7 +45,7 @@
   const $ = (id) => document.getElementById(id);
   const hasIpc = Boolean(window.ipc && typeof window.ipc.postMessage === 'function');
   const AVATAR_COLORS = ['#5865f2', '#57f287', '#fee75c', '#eb459e', '#ed4245', '#3ba55c', '#faa61a', '#9b84ec'];
-  const STATUS_TEXT = { online: 'Online', idle: 'Ausente', dnd: 'Não pertubar', offline: 'Offline', invisible: 'Offline' };
+  const STATUS_TEXT = { online: 'Online', idle: 'Ausente', dnd: 'Não perturbe', offline: 'Offline', invisible: 'Offline' };
 
   function esc(value) {
     return String(value == null ? '' : value)
@@ -440,7 +440,9 @@
   }
 
   function statusOf(userId) {
-    if (S.me && userId === S.me.id) return S.online ? 'online' : 'offline';
+    // O próprio bot mostra a presença escolhida no menu de status (online,
+    // ausente, não perturbe ou invisível) em vez de sempre "online".
+    if (S.me && userId === S.me.id) return S.online ? S.presence : 'offline';
     return membersOf(S.selectedGuild).presences.get(userId) || 'offline';
   }
 
@@ -676,6 +678,8 @@
       if (PRESENCE_TEXT[data.status]) {
         S.presence = data.status;
         renderUserPanel();
+        renderMembers();
+        if (S.profile && S.profile.isMe) renderProfile();
       }
     },
     voiceStatus(data) {
@@ -1029,7 +1033,10 @@
     if (!PRESENCE_TEXT[status]) return;
     S.presence = status;
     send({ type: 'setPresence', status });
+    // A bolinha muda na hora no card, na lista de membros e no cartão de perfil.
     renderUserPanel();
+    renderMembers();
+    if (S.profile && S.profile.isMe) renderProfile();
   }
 
   function toggleStatusMenu(force) {
@@ -2199,7 +2206,7 @@
   function renderUserPanel() {
     const me = S.me;
     if (!me) return;
-    $('me-avatar').outerHTML = avatarHtml(me.id, displayName(me), me.avatar, S.online ? 'online' : 'offline').replace('<div class="avatar ', '<div id="me-avatar" class="avatar ');
+    $('me-avatar').outerHTML = avatarHtml(me.id, displayName(me), me.avatar, S.online ? S.presence : 'offline').replace('<div class="avatar ', '<div id="me-avatar" class="avatar ');
     $('me-name').textContent = displayName(me);
     $('me-sub').textContent = S.online ? PRESENCE_TEXT[S.presence] : (PHASE_TEXT[S.phase] || 'Desconectado');
     document.querySelectorAll('.status-option').forEach((option) => {
@@ -2593,7 +2600,7 @@
     const online = [];
     const offline = [];
     for (const member of data.members.values()) {
-      const status = data.presences.get(member.userId) || 'offline';
+      const status = statusOf(member.userId);
       const isOnline = status !== 'offline' && status !== 'invisible';
       if (!isOnline) { offline.push({ member, status }); continue; }
       const role = hoisted.find((r) => (member.roles || []).includes(r.id));
@@ -2658,7 +2665,7 @@
     const details = S.profileDetails[p.userId] || {};
     const name = user ? displayName(user) : (member ? member.name : userName(p.userId));
     const username = user && user.username ? user.username : '';
-    const status = p.isMe ? (S.online ? 'online' : 'offline') : statusOf(p.userId);
+    const status = p.isMe ? (S.online ? S.presence : 'offline') : statusOf(p.userId);
     const bio = String(details.bio || (member && member.bio) || '').trim();
     const pronouns = String(details.pronouns || '').trim();
     // Junta o que veio do endpoint (quando liberado) com o que o app aprendeu
@@ -2690,7 +2697,11 @@
     const plate = cos.nameplate
       ? `<div class="nameplate" style="--plate:${hexToRgb(cos.palette || '#5865f2')};--plate-url:url('${esc(cos.nameplate)}')"><span>${esc(cos.plateLabel || '')}</span></div>`
       : '';
-    const statusLabel = STATUS_TEXT[status] || 'Offline';
+    // No próprio bot o rótulo segue o menu de status ("Invisível" inclusive);
+    // nos outros membros, invisível aparece como Offline, como no Discord.
+    const statusLabel = p.isMe && S.online
+      ? (PRESENCE_TEXT[status] || 'Offline')
+      : (STATUS_TEXT[status] || 'Offline');
     const custom = p.isMe ? '' : customStatusOf(S.selectedGuild, p.userId);
     const customBlock = custom
       ? `<div class="pop-custom-status">${esc(custom).replace(/\n/g, '<br>')}</div>`
@@ -3287,6 +3298,7 @@
       { id: '600000000000000002', name: 'Artistas', color: 0xeb459e, position: 2, managed: false, hoist: true },
     ];
     const MEMBERS = [
+      ['900000000000000001', 'Bot Demo', [], 'online'],
       ['100000000000000001', 'Ana Lima', ['600000000000000001'], 'online'],
       ['100000000000000002', 'Bruno Costa', ['600000000000000002'], 'idle'],
       ['100000000000000003', 'Carla Souza', ['600000000000000002'], 'online'],
@@ -3390,7 +3402,7 @@
     }
 
     function membersPayload(guildId) {
-      const members = MEMBERS.map(([userId, name, roles]) => ({ userId, name, avatar: null, roles, bot: false, status: '' }));
+      const members = MEMBERS.map(([userId, name, roles]) => ({ userId, name, avatar: null, roles, bot: userId === ME.id, status: '' }));
       const presences = MEMBERS.map(([userId, , , status]) => [userId, status]);
       return { guildId, members, presences };
     }
