@@ -7,7 +7,7 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 ---
 
-## ⭐ A versão de agora — 0.3.15 (WebView)
+## ⭐ A versão de agora — 0.3.16 (WebView)
 
 **É nesta que a gente mexe todo dia.** Se você vai usar, testar ou acompanhar o projeto, comece por aqui:
 
@@ -15,19 +15,24 @@ ver os servidores, conversar nos canais, ver quem está online e entrar na chama
 
 | | |
 |---|---|
-| **Versão** | 0.3.15 |
+| **Versão** | 0.3.16 |
 | **Como a tela é feita** | HTML + CSS + JavaScript dentro de um WebView (WebView2 no Windows) |
 | **Motor** | Rust — sem Electron |
 | **Situação** | ✅ É a versão que recebe atualizações |
 
-### 🆕 Novidade mais recente: moldura, placa e menu do usuário no estilo do Discord
+### 🆕 Novidade mais recente: moldura, placa, efeitos de perfil, status personalizado e menu do usuário
 
 A interface ficou mais parecida com o Discord (e com o projeto Phoenix, usado como referência):
 
 - **moldura do avatar:** agora aparece também nos outros usuários, com 1,2x o tamanho do avatar; molduras animadas se movem quando o ponteiro passa por cima;
+- **moldura nova (avatar frame):** lê as camadas dos colecionáveis (`type: 3`) e desenha em volta do avatar, inclusive na lista de membros e no cartão de perfil;
+- **efeitos de perfil:** tenta carregar o efeito do cartão pelo perfil e pelo produto colecionável; se o bot não tiver acesso, nada quebra e o resto do perfil continua funcionando;
 - **placa de identificação (nameplate):** gradiente na cor da paleta e imagem alinhada à direita, com fade perto do texto, na lista de membros e no perfil;
+- **cartão de perfil mais completo:** bio (com **Ver biografia completa**), pronomes e servidores em comum quando o Discord entrega esses dados ao bot;
+- **status personalizado:** o texto que a pessoa escreveu aparece no cartão de perfil e numa segunda linha discreta na lista de membros, atualizando ao vivo;
 - **menu do usuário** com clique direito: ver perfil, mencionar, mensagem privada, copiar ID e cargos com marca de seleção;
-- **painel do usuário** no rodapé da lista de canais, com microfone, fone e engrenagem no estilo do Discord;
+- **card inferior** no rodapé da lista de canais, no desenho do Discord: durante a call aparece o **painel de voz** (ping, *Voz conectada*, canal/servidor, supressão de ruído desativada e desconectar, mais câmera/tela/atividade desativados e o megafone) e embaixo o **painel do usuário** com o cartão da **placa de identificação**, microfone e saída em botões divididos (chevron abre os dispositivos) e a engrenagem;
+- **efeitos sonoros pelo microfone:** o megafone abre categorias, busca e lista de sons públicos do **Myinstants**; clicar toca o som **no fluxo do microfone da call**, para todos ouvirem (com o rodapé *Powered by Myinstants*);
 - **lista de servidores** com cantos arredondados, pastas com nome e cor e ordem estável ao entrar e sair;
 - **emojis personalizados** continuam aparecendo como imagem nas mensagens, embeds e botões.
 
@@ -60,6 +65,7 @@ Limites: imagem de até **10 MB**, nos formatos PNG, JPG, GIF e WEBP.
 <details>
 <summary>🕓 Ver atualizações recentes</summary>
 
+- **0.3.16** — card inferior no desenho do Discord (painel de voz + painel do usuário com placa de identificação), botões de mídia desativados, efeitos sonoros pelo microfone (Myinstants), moldura nova (avatar frame), efeitos de perfil, status personalizado, cartão com bio/servidores em comum e seletor de emoji/GIF/figurinha.
 - **0.3.15** — moldura e placa dos outros usuários corrigidas, visual do Phoenix e menu do usuário.
 - **0.3.14** — placa de identificação na lista de membros e moldura de avatar no perfil.
 - **0.3.13** — alinhamento da lateral de servidores e limpeza das marcas de arraste.
@@ -87,7 +93,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
     </td>
     <td align="center" width="50%">
       <img src="docs/imagens/03-webview-design-aprovado.png" width="100%" alt="Design aprovado, em WebView"/><br/>
-      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.15)</b><br/>WebView — cara de Discord 💜
+      <b>2️⃣ ⭐ VERSÃO ATUAL (0.3.16)</b><br/>WebView — cara de Discord 💜
     </td>
   </tr>
   <tr>
@@ -166,7 +172,7 @@ A **2️⃣ WebView** é a que usamos hoje — as outras ficaram guardadas para 
 ## 🗂️ Para quem é desenvolvedor
 
 ```
-versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.15)
+versao-atual-webview/        ⭐ versão em desenvolvimento (WebView 0.3.16)
 versao-descontinuada-gpui/   🗃️ etapas 06 a 12, interface GPUI
 historico/                   📚 etapas 01 a 05 (protótipos)
 docs/imagens/                🖼️ imagens desta página

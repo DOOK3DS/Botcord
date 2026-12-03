@@ -22,6 +22,14 @@ pub enum UiCommand {
     UpdateBanner { token: String, path: PathBuf },
     UpdateName { token: String, name: String },
     LoadRoles { token: String, guild_id: String },
+    LoadStickerPacks { token: String },
+    LoadGuildStickers { token: String, guild_id: String },
+    /// Emojis personalizados do servidor (aba Emoji do seletor).
+    LoadGuildEmojis { token: String, guild_id: String },
+    SearchGifs { token: String, query: String },
+    TrendingGifs { token: String },
+    SendSticker { token: String, channel_id: String, sticker_id: String },
+    SendGif { token: String, channel_id: String, gif_url: String },
     JoinVoice { guild_id: String, channel_id: String, input_device: Option<String>, output_device: Option<String> },
     LeaveVoice { guild_id: String },
     SetSelfState { muted: bool, deafened: bool },
@@ -30,7 +38,7 @@ pub enum UiCommand {
     LoadDms { token: String },
     OpenDm { token: String, recipient_id: String },
     /// Perfil completo de um usuário (avatar, banner, nome global).
-    FetchProfile { token: String, user_id: String },
+    FetchProfile { token: String, user_id: String, guild_id: Option<String> },
     /// Busca molduras e placas de identificação de vários usuários, usando o
     /// membro do servidor (um por vez, com pausa).
     FetchCosmetics { token: String, guild_id: String, user_ids: Vec<String> },
@@ -40,6 +48,32 @@ pub enum UiCommand {
     Admin { token: String, guild_id: String, action: AdminAction },
     /// Troca o ícone do servidor por uma imagem escolhida no computador.
     GuildIcon { token: String, guild_id: String, path: PathBuf },
+    /// Categorias de sons do Myinstants (painel do soundboard).
+    LoadSoundboard,
+    /// Sons de uma categoria do Myinstants (`category` é o slug do endereço).
+    LoadSounds { category: String },
+    /// Busca de sons no Myinstants.
+    SearchSounds { query: String },
+    /// Baixa, decodifica e injeta um som no fluxo do microfone da call.
+    PlaySound { url: String, name: String },
+}
+
+/// Bio e relações públicas de um perfil. Alguns campos só existem para contas
+/// de usuário (o endpoint de perfil completo recusa tokens de bot).
+#[derive(Clone, Debug, Default, Serialize)]
+#[serde(rename_all(serialize = "camelCase"))]
+pub struct ProfileDetails {
+    pub bio: Option<String>,
+    pub pronouns: Option<String>,
+    pub mutual_guilds: Vec<ProfileMutualGuild>,
+}
+
+/// Servidor em comum entre o perfil e a conta que consulta.
+#[derive(Clone, Debug, Default, Serialize)]
+#[serde(rename_all(serialize = "camelCase"))]
+pub struct ProfileMutualGuild {
+    pub id: String,
+    pub nick: Option<String>,
 }
 
 /// Eventos que o worker entrega de volta para a interface. Vão para o JavaScript
@@ -67,11 +101,19 @@ pub enum UiEvent {
     /// Mensagem que o próprio bot enviou (o Gateway não ecoa as próprias mensagens).
     MessageSent(DiscordMessage),
     ProfileLoaded { user: DiscordUser },
-    /// Moldura/placa de um membro, lidas do objeto do membro no servidor.
+    /// Bio/pronomes e servidores em comum. O endpoint de perfil completo é
+    /// restrito a contas de usuário; quando falhar, nada é enviado.
+    ProfileDetailsLoaded { user_id: String, details: ProfileDetails },
+    /// Moldura/placa/efeito de um membro, lidos do objeto do membro no servidor.
     CosmeticsLoaded {
         user_id: String,
         avatar_decoration_data: Option<serde_json::Value>,
         collectibles: Option<serde_json::Value>,
+        profile_effect: Option<serde_json::Value>,
+        /// Produto colecionável (`/collectibles-products/{sku}`) com as camadas do efeito.
+        profile_effect_product: Option<serde_json::Value>,
+        /// Produto colecionável com as camadas da moldura nova.
+        profile_frame_product: Option<serde_json::Value>,
     },
     ProfileUpdated { user: DiscordUser, is_banner: bool },
     VoiceStatus { channel_id: Option<String>, connected: bool, text: String },
@@ -83,12 +125,25 @@ pub enum UiEvent {
     MemberUpsert { guild_id: String, member: Member },
     MemberRemoved { guild_id: String, user_id: String },
     PresenceUpdate { guild_id: String, user_id: String, status: String },
+    /// Status personalizado (atividade do tipo 4) confirmado pelo Gateway.
+    CustomStatusChanged { guild_id: String, user_id: String, text: Option<String> },
     DmsLoaded(Vec<DmChannel>),
     DmOpened(DmChannel),
     GuildAccess { guild_id: String, access: GuildAccess },
     /// Ação concluída com sucesso; a interface recarrega canais, cargos e permissões.
     AdminDone { guild_id: String, message: String },
     GuildBans { guild_id: String, bans: Vec<BanEntry> },
+    StickerPacksLoaded(Vec<crate::models::StickerPack>),
+    GuildStickersLoaded { guild_id: String, stickers: Vec<crate::models::StickerItem> },
+    /// GIFs de uma busca (`Some(query)`) ou em alta (`None`).
+    GifsLoaded { query: Option<String>, gifs: Vec<crate::models::GifResult> },
+    GuildEmojisLoaded { guild_id: String, emojis: Vec<crate::models::GuildEmoji> },
+    /// Categorias de sons do Myinstants para o painel do soundboard.
+    SoundboardCategories(Vec<crate::soundboard::SoundCategory>),
+    /// Sons de uma categoria (`source` é o título da lista na interface).
+    SoundsLoaded { source: String, sounds: Vec<crate::soundboard::SoundboardSound> },
+    /// Som aceito e enfileirado no microfone da call.
+    SoundQueued { name: String, seconds: f32 },
     Error(String),
 }
 
@@ -132,5 +187,31 @@ mod tests {
         let json = as_json(UiEvent::VoiceStatus { channel_id: Some("c".into()), connected: true, text: "ok".into() });
         assert_eq!(json["data"]["channelId"], "c");
         assert_eq!(json["data"]["connected"], true);
+
+        let json = as_json(UiEvent::CustomStatusChanged {
+            guild_id: "g".into(),
+            user_id: "7".into(),
+            text: Some("ouvindo música".into()),
+        });
+        assert_eq!(json["kind"], "customStatusChanged");
+        assert_eq!(json["data"]["userId"], "7");
+        assert_eq!(json["data"]["text"], "ouvindo música");
+
+        let json = as_json(UiEvent::SoundsLoaded {
+            source: "Games".into(),
+            sounds: vec![crate::soundboard::SoundboardSound {
+                name: "Risada".into(),
+                url: "https://www.myinstants.com/media/sounds/risada.mp3".into(),
+            }],
+        });
+        assert_eq!(json["kind"], "soundsLoaded");
+        assert_eq!(json["data"]["source"], "Games");
+        assert_eq!(json["data"]["sounds"][0]["name"], "Risada");
+        assert_eq!(json["data"]["sounds"][0]["url"], "https://www.myinstants.com/media/sounds/risada.mp3");
+
+        let json = as_json(UiEvent::SoundQueued { name: "Risada".into(), seconds: 1.5 });
+        assert_eq!(json["kind"], "soundQueued");
+        assert_eq!(json["data"]["name"], "Risada");
+        assert_eq!(json["data"]["seconds"], 1.5);
     }
 }

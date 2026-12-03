@@ -1,25 +1,60 @@
-# Alterações desta versão — 0.3.15
+# Alterações desta versão — 0.3.16
 
-## Moldura e placa dos outros usuários (correção principal)
-- O Discord manda `avatar_decoration_data` e `collectibles` no objeto **do membro** (o que vale naquele servidor). O objeto global do usuário nem sempre traz esses campos. Agora o app lê os dois níveis, dando preferência ao do membro.
-- Um dado bom não é mais apagado quando outra fonte manda o campo vazio.
-- A consulta individual (REST) só acontece para membros que chegaram sem esses campos, então a fila do worker não fica minutos presa carregando a lista.
+## Moldura nova (avatar frame)
+- Lê `collectibles` nos dois formatos que o Discord usa: objeto (`{ nameplate }`, `{ avatar_frame }`) e lista de itens (`type: 2` placa, `type: 3` moldura).
+- Quando só o `sku_id` vem no membro/perfil, busca `/collectibles-products/{sku}` para pegar as camadas e desenha a moldura em volta do avatar.
+- As camadas respeitam a ordem `back`/`front`; sem produto acessível, usa o `asset`/SKU direto na loja.
+- A moldura antiga (`avatar_decoration_data`) continua funcionando do mesmo jeito.
 
-## Visual da moldura e da placa (referência: Phoenix)
-- Moldura com 1,2x o tamanho do avatar (antes 1,25x), centralizada.
-- Molduras animadas (`asset` começando com `a_`) só trocam para a versão em movimento quando o ponteiro passa pelo avatar.
-- URL nova da moldura: `media/v1/collectibles-shop/{sku}/static?asset=...`, com o caminho antigo (`avatar-decoration-presets`) como alternativa se a imagem falhar.
-- Placa de identificação com o gradiente da paleta e a imagem alinhada à direita, com máscara de fade perto do texto, na lista de membros e no perfil.
+## Efeitos de perfil (melhor esforço)
+- O app tenta `GET /users/{id}/profile` com o token do bot e lê `profile_effect` de `user_profile`/`guild_member_profile`.
+- Antes disso, usa o `profile_effect` que já vem no objeto do usuário (`GET /users/{id}`) e o `profile_effect_id` do membro, então o efeito pode aparecer sem depender do perfil de cliente.
+- Com o `sku_id`, busca `/collectibles-products/{sku}` e desenha as camadas animadas atrás do conteúdo do cartão de perfil, com o quadro estático como alternativa.
+- Se o Discord bloquear o perfil de cliente para bots (403), a tentativa falha em silêncio: nada de erro na tela e o resto do cartão continua normal.
 
-## Menu do usuário (clique direito)
-- Abre em membros, mensagens, painel do bot e no cartão de perfil.
-- Itens: **Ver perfil**, **Mencionar**, **Mensagem privada**, **Copiar ID** e **Cargos** com marca de seleção (quando o bot pode gerenciar cargos).
+## Cartão de perfil: bio e servidores em comum
+- A bio específica do servidor (`bio` do objeto do membro) agora aparece no cartão, com botão **Ver biografia completa** quando o texto passa de três linhas.
+- Os **servidores em comum** são calculados com o que o app já viu ao carregar as listas de membros: cada servidor onde o membro apareceu entra na lista, com o servidor atual primeiro.
+- Quando o endpoint de perfil completo liberar, os dados dele (bio global, pronomes e servidores) completam a lista; sem resposta, nada de informação inventada.
 
-## Efeitos de perfil: indisponível
-- Os efeitos de perfil (como a animação em volta do cartão) dependem de `GET /users/{id}/profile`, que o Discord bloqueia para tokens de bot (403). Não há como implementar com os dados atuais.
+## Status personalizado
+- O texto do status personalizado (atividade do tipo 4) aparece no cartão de perfil, logo abaixo do status de presença.
+- Na lista de membros, quem está online ganha uma segunda linha discreta com o status, como no Discord; o texto longo termina em reticências.
+- Atualiza ao vivo pelo `PRESENCE_UPDATE` e também na carga inicial (`GUILD_MEMBERS_CHUNK`), sem consulta extra ao Discord.
+- Quando a pessoa apaga o status, a linha some sozinha.
+
+## Seletor de emoji, GIF e figurinha
+- Três botões novos ao lado do campo de mensagem (emoji, GIF e figurinha) abrem um painel com as abas **Emoji**, **GIFs** e **Figurinhas**, com campo de busca.
+- **Emoji**: traz os emojis personalizados do servidor (`/guilds/{id}/emojis`) junto com um conjunto de emojis comuns; clicar insere `:nome:` (ou o caractere) no texto da mensagem.
+- **GIFs**: mostra os em alta e busca pelo endpoint de GIFs do Discord (tenor/klipy); clicar envia o link do GIF na conversa.
+- **Figurinhas**: lista as figurinhas do servidor (`/guilds/{id}/stickers`) e os pacotes padrão (`/sticker-packs`); clicar envia a figurinha direto.
+- O painel fecha no ×, no Esc ou ao clicar fora; a busca de GIFs espera 350 ms antes de consultar o Discord.
+- Enviar GIF ou figurinha confirma a mensagem na conversa, porque o Gateway não ecoa as mensagens do próprio bot.
+
+## Barra inferior esquerda (card do rail)
+- Um único **card** no canto inferior esquerdo, com borda de 1 px e raio de 8, sangrando por cima da barra de servidores (mesma posição do card do Discord). Dentro dele ficam, em cima o **painel de voz** e embaixo o **painel do usuário**.
+- **Painel de voz** (só aparece durante a call): primeira linha com o indicador de ping, o título **Voz conectada** e o canal/servidor; à direita o botão de **supressão de ruído** (aparece desativado, "em breve") e o de **desconectar**. Segunda linha com quatro botões de colunas iguais (32 px, raio 8, borda de 1 px): **câmera, compartilhar tela e atividades** — estruturalmente prontos mas **desativados** — e **efeitos sonoros** (megafone), o único ativo; o painel de sons abre para cima dessa fileira.
+- **Painel do usuário**: cartão do bot com a **placa de identificação** (avatar 32 px + nome/status por cima do gradiente e da arte da placa, igual à lista de membros) e, à direita, **microfone** e **saída** como botões divididos (parte principal + chevron de dispositivos) e a **engrenagem** de configurações. Os chevrons abrem as configurações de voz, que já listam os dispositivos de entrada e saída.
+- Mudo e surdo usam fundo vermelho a 12 % (24 % no hover) com o ícone em vermelho, como no Discord; os ícones mudam para a variante cortada.
+- Clicar no cartão da conta abre o **cartão de perfil por cima dele**, alinhado à esquerda (8 px de vão), como no Discord — antes ele aparecia do outro lado da janela.
+
+## Efeitos sonoros (Myinstants)
+- O botão do megafone, dentro do painel de voz, abre o painel **Efeitos sonoros** com campo de busca, categorias em forma de pílula e a lista de sons; rodapé **Powered by Myinstants** (exigido pelos termos do site).
+- O Rust lê o HTML público do myinstants.com (categorias, sons de categoria e busca) e guarda as respostas em memória — o site não tem API aberta e limita a 100 consultas por dia.
+- Clicar num som baixa o MP3, decodifica (`symphonia`) e mistura o áudio no **fluxo do microfone**: quem está na call ouve o efeito como se saísse do mic do usuário.
+- O som toca mesmo com o microfone mutado (é ação explícita, como no soundboard do Discord), sai em 48 kHz estéreo — o mesmo formato da fala — e é limitado a 20 s de fila (o começo mais antigo é descartado).
+- Sons decodificados ficam em cache (até 48) para tocar de novo sem baixar; a fila é limpa ao entrar e ao sair da call.
+- Sem call conectada, o clique avisa "Entre em um canal de voz…" em vez de tentar enviar.
+
+## Compatibilidade
+- `avatar_decoration_data`, `nameplate` e o menu do usuário não mudaram.
+- O merge de cosméticos nunca apaga um dado bom só porque outra fonte mandou o campo vazio (`null`).
+- A consulta de moldura/efeito é opcional e feita uma vez por usuário; a lista de membros não fica presa esperando o Discord.
 
 ## Verificação
-- `cargo test --release`: 13 testes passando, incluindo 2 novos para moldura/placa no nível do membro.
+- `cargo test --release`: 27 testes passando, incluindo os novos de bio/efeito/moldura no perfil, de status personalizado e do soundboard (categorias, sons, busca, ID3 e resample).
 - `node --check` passa e a página não registra erros de JavaScript.
-- Testado no modo de demonstração: moldura, placa, gradiente, troca para a versão animada no hover, menu do usuário e marcação de cargos (dados simulados).
-- Não testado com dados reais do Discord: algumas URLs de CDN podem variar. Se a imagem nova falhar, o app tenta o caminho antigo e, se também falhar, remove a imagem sem quebrar a interface.
+- Testado no modo de demonstração com moldura, placa, efeito, bio, servidores em comum e status personalizado simulados.
+- O seletor foi testado no demo: abas, emojis do servidor, busca de GIFs, envio de GIF e envio de figurinha funcionam e o painel fecha no Esc e no clique fora.
+- O card inferior foi testado no demo (com e sem call): painel de voz com ping, título e botões, colunas iguais dos botões de mídia, megafone abrindo o painel de sons ancorado na fileira, placa no cartão do usuário, microfone/saída divididos com chevron abrindo as configurações, estado mudo/surdo em vermelho e o rodapé do Myinstants.
+- Limitação: o Discord recusa `GET /users/{id}/profile` para tokens de bot (`20001`). Por isso a bio global e a coleção de jogos só aparecem se o endpoint responder; a bio do servidor, os cosméticos vindos no membro/usuário e os servidores em comum locais continuam funcionando.

@@ -74,6 +74,9 @@ pub struct SelfState {
     pub deafened: AtomicBool,
     /// Status de presença do bot (online, idle, dnd, invisible). Vazio significa online.
     pub presence: std::sync::Mutex<String>,
+    /// Sons do soundboard esperando para entrar no microfone (48 kHz estéreo
+    /// intercalado). Preenchido por `soundboard` e consumido em [`run_loop`].
+    pub sound_queue: std::sync::Mutex<VecDeque<f32>>,
 }
 
 /// Dados recebidos pelo Gateway principal e as escolhas de áudio.
@@ -97,13 +100,16 @@ pub async fn run(
     self_state: Arc<SelfState>,
 ) {
     let channel_id = params.channel_id.clone();
+    // Sons enfileirados enquanto não haviam chamadas não podem tocar agora.
+    crate::soundboard::clear_queue(&self_state);
     let _ = events.send(UiEvent::VoiceStatus {
         channel_id: Some(channel_id),
         connected: false,
         text: "Conectando ao canal de voz…".to_owned(),
     });
 
-    let outcome = session(params, &events, cancel, self_state).await;
+    let outcome = session(params, &events, cancel, self_state.clone()).await;
+    crate::soundboard::clear_queue(&self_state);
     let text = match &outcome {
         Ok(()) => "Saiu do canal de voz".to_owned(),
         Err(error) => format!("Conexão de voz encerrada: {error:#}"),
@@ -713,19 +719,29 @@ async fn run_loop(
                     bump(&STAT_DROPPED);
                 }
 
+                // Som do soundboard: entra no mesmo fluxo do microfone. Sai
+                // mesmo com o mudo ligado — é uma ação explícita do usuário,
+                // como no soundboard do Discord.
+                let sound: Option<Vec<f32>> = match self_state.sound_queue.lock() {
+                    Ok(mut queue) if !queue.is_empty() => {
+                        let take = queue.len().min(frame_len);
+                        let mut chunk: Vec<f32> = queue.drain(..take).collect();
+                        // O som termina no meio do quadro: o resto é silêncio.
+                        chunk.resize(frame_len, 0.0);
+                        Some(chunk)
+                    }
+                    _ => None,
+                };
+
                 // Pré-buffer: só começa a enviar depois de acumular alguns quadros
                 // (e volta a esperar sempre que a fila esvazia), para o envio não
                 // falhar por variação de relógio entre o microfone e o temporizador.
-                let frame: Option<Vec<u8>> = if !muted {
+                let mic: Option<Vec<f32>> = if !muted {
                     if prebuffering && mic_pending.len() >= PREBUFFER_FRAMES * frame_len {
                         prebuffering = false;
                     }
                     if !prebuffering && mic_pending.len() >= frame_len {
-                        let pcm: Vec<f32> = mic_pending.drain(..frame_len).collect();
-                        let size = encoder
-                            .encode(&pcm, FRAME_SAMPLES, &mut opus_out)
-                            .map_err(|error| anyhow!("falha ao codificar Opus: {error}"))?;
-                        Some(opus_out[..size].to_vec())
+                        Some(mic_pending.drain(..frame_len).collect())
                     } else {
                         if mic_pending.len() < frame_len {
                             prebuffering = true;
@@ -735,6 +751,28 @@ async fn run_loop(
                 } else {
                     None
                 };
+
+                // Mistura o som com a fala do microfone. O som não passa pelo
+                // pré-buffer: ele já chega em quadros completos.
+                let pcm: Option<Vec<f32>> = match (mic, sound) {
+                    (Some(mut mic), Some(sound)) => {
+                        for (index, sample) in mic.iter_mut().enumerate() {
+                            *sample = (*sample + sound[index]).clamp(-1.0, 1.0);
+                        }
+                        Some(mic)
+                    }
+                    (None, Some(sound)) => Some(sound),
+                    (mic, None) => mic,
+                };
+
+                let frame: Option<Vec<u8>> = pcm
+                    .map(|pcm| -> Result<Vec<u8>> {
+                        let size = encoder
+                            .encode(&pcm, FRAME_SAMPLES, &mut opus_out)
+                            .map_err(|error| anyhow!("falha ao codificar Opus: {error}"))?;
+                        Ok(opus_out[..size].to_vec())
+                    })
+                    .transpose()?;
 
                 let is_speaking = frame.is_some();
                 if is_speaking != speaking {

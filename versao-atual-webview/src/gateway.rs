@@ -662,6 +662,19 @@ fn dispatch_event(payload: &Value, level: IntentLevel, events: &Sender<UiEvent>)
                 .as_array()
                 .map(|items| items.iter().filter_map(parse_presence).collect())
                 .unwrap_or_default();
+            // Aproveita a mesma carga para os status personalizados que já vierem.
+            if let Some(items) = data["presences"].as_array() {
+                for presence in items {
+                    let Some((user_id, _)) = parse_presence(presence) else { continue };
+                    if let Some(text) = parse_custom_status(presence) {
+                        let _ = events.send(UiEvent::CustomStatusChanged {
+                            guild_id: guild_id.clone(),
+                            user_id,
+                            text: Some(text),
+                        });
+                    }
+                }
+            }
             let _ = events.send(UiEvent::MembersChunk { guild_id, members, presences });
         }
         "GUILD_MEMBER_ADD" | "GUILD_MEMBER_UPDATE" => {
@@ -682,7 +695,15 @@ fn dispatch_event(payload: &Value, level: IntentLevel, events: &Sender<UiEvent>)
         "PRESENCE_UPDATE" => {
             let guild_id = data["guild_id"].as_str().unwrap_or_default().to_owned();
             if let Some((user_id, status)) = parse_presence(data) {
-                let _ = events.send(UiEvent::PresenceUpdate { guild_id, user_id, status });
+                let _ = events.send(UiEvent::PresenceUpdate {
+                    guild_id: guild_id.clone(),
+                    user_id: user_id.clone(),
+                    status,
+                });
+                // O status personalizado vem na mesma presença; pode ser removido,
+                // por isso mandamos `None` para limpar o texto antigo.
+                let text = parse_custom_status(data);
+                let _ = events.send(UiEvent::CustomStatusChanged { guild_id, user_id, text });
             }
         }
         "MESSAGE_CREATE" => {
@@ -732,6 +753,35 @@ fn cosmetic(value: &Value, user: &Value, key: &str) -> Option<serde_json::Value>
         .cloned()
 }
 
+fn profile_effect(value: &Value, user: &Value) -> Option<serde_json::Value> {
+    cosmetic(value, user, "profile_effect")
+        .or_else(|| cosmetic(value, user, "profileEffect"))
+        .or_else(|| {
+            let col = value.get("collectibles").filter(|v| !v.is_null())
+                .or_else(|| user.get("collectibles").filter(|v| !v.is_null()));
+            col.and_then(|c| c.get("profile_effect").filter(|v| !v.is_null()).cloned())
+                .or_else(|| col.and_then(|c| c.get("profileEffect").filter(|v| !v.is_null()).cloned()))
+        })
+        .or_else(|| {
+            // O membro também pode trazer apenas o id do efeito equipado.
+            value["profile_effect_id"]
+                .as_str()
+                .filter(|id| !id.is_empty())
+                .map(|id| serde_json::json!({ "id": id }))
+        })
+}
+
+/// Bio do membro. O Discord manda uma bio específica do servidor; ela é a
+/// única disponível para bots (o perfil global exige conta de usuário).
+fn member_bio(value: &Value, user: &Value) -> Option<String> {
+    value["bio"]
+        .as_str()
+        .or_else(|| user["bio"].as_str())
+        .map(str::trim)
+        .filter(|bio| !bio.is_empty())
+        .map(str::to_owned)
+}
+
 fn parse_member(value: &Value) -> Option<Member> {
     let user = &value["user"];
     let user_id = user["id"].as_str()?.to_owned();
@@ -755,6 +805,8 @@ fn parse_member(value: &Value) -> Option<Member> {
         status: "offline".to_owned(),
         avatar_decoration_data: cosmetic(value, user, "avatar_decoration_data"),
         collectibles: cosmetic(value, user, "collectibles"),
+        profile_effect: profile_effect(value, user),
+        bio: member_bio(value, user),
     })
 }
 
@@ -764,10 +816,47 @@ fn parse_presence(value: &Value) -> Option<(String, String)> {
     Some((user_id, status))
 }
 
+/// Texto do status personalizado (atividade do tipo 4). O Discord manda o que
+/// a pessoa escreveu em `state`; quando só há emoji, não existe texto.
+fn parse_custom_status(value: &Value) -> Option<String> {
+    value["activities"]
+        .as_array()?
+        .iter()
+        .find(|activity| activity["type"].as_u64() == Some(4))
+        .and_then(|activity| activity["state"].as_str())
+        .map(str::trim)
+        .filter(|text| !text.is_empty())
+        .map(str::to_owned)
+}
+
 #[cfg(test)]
 mod tests {
-    use super::parse_member;
+    use super::{parse_custom_status, parse_member};
     use serde_json::json;
+
+    #[test]
+    fn le_status_personalizado_da_atividade_tipo_4() {
+        let value = json!({
+            "user": { "id": "1" },
+            "status": "online",
+            "activities": [
+                { "type": 0, "name": "Jogando" },
+                { "type": 4, "state": "  tomando café  ", "emoji": { "name": "☕" } }
+            ]
+        });
+        assert_eq!(parse_custom_status(&value).as_deref(), Some("tomando café"));
+    }
+
+    #[test]
+    fn status_personalizado_vazio_ou_so_emoji_vira_none() {
+        let value = json!({
+            "activities": [
+                { "type": 4, "state": "   ", "emoji": { "name": "☕" } },
+                { "type": 4, "emoji": { "name": "🎮" } }
+            ]
+        });
+        assert_eq!(parse_custom_status(&value), None);
+    }
 
     #[test]
     fn parse_member_le_moldura_e_placa_do_nivel_do_membro() {
@@ -775,11 +864,36 @@ mod tests {
             "user": { "id": "1", "username": "ana", "avatar": "abc" },
             "roles": [],
             "avatar_decoration_data": { "asset": "a_1", "sku_id": "22" },
-            "collectibles": { "nameplate": { "asset": "nameplates/x/", "sku_id": "3" } }
+            "collectibles": { "nameplate": { "asset": "nameplates/x/", "sku_id": "3" } },
+            "profile_effect": { "id": "fx1" }
         });
         let member = parse_member(&value).expect("membro válido");
         assert_eq!(member.avatar_decoration_data.expect("moldura")["asset"], "a_1");
         assert_eq!(member.collectibles.expect("placa")["nameplate"]["sku_id"], "3");
+        assert_eq!(member.profile_effect.expect("efeito")["id"], "fx1");
+    }
+
+    #[test]
+    fn parse_member_le_efeito_de_collectibles() {
+        let value = json!({
+            "user": { "id": "3", "username": "ca", "collectibles": { "profile_effect": { "sku_id": "99" } } },
+            "roles": []
+        });
+        let member = parse_member(&value).expect("membro válido");
+        assert_eq!(member.profile_effect.expect("efeito")["sku_id"], "99");
+    }
+
+    #[test]
+    fn parse_member_le_bio_e_id_do_efeito() {
+        let value = json!({
+            "user": { "id": "4", "username": "duda" },
+            "roles": [],
+            "bio": "  texto do servidor  ",
+            "profile_effect_id": "555"
+        });
+        let member = parse_member(&value).expect("membro válido");
+        assert_eq!(member.bio.as_deref(), Some("texto do servidor"));
+        assert_eq!(member.profile_effect.expect("efeito")["id"], "555");
     }
 
     #[test]

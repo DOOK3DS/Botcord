@@ -6,6 +6,14 @@ Cliente desktop nativo para controlar **uma conta de bot do Discord** através d
 
 ## O que mudou nesta versão
 
+### 0.3.16 — painel do usuário, efeitos sonoros e seletor de mídia
+
+- **Card inferior redesenhado no desenho do Discord:** um único card sangrando sobre a barra de servidores, com o **painel de voz** em cima (ping, "Voz conectada", canal/servidor, supressão de ruído desativada e desconectar, mais câmera/tela/atividades desativados e o megafone dos efeitos sonoros) e o **painel do usuário** embaixo — cartão com **placa de identificação**, microfone e saída como botões divididos (com chevron para os dispositivos) e a engrenagem de configurações.
+- **Efeitos sonoros pelo microfone (Myinstants):** o botão do megafone abre um painel com categorias, busca e a lista de sons públicos do myinstants.com; clicar num som baixa o MP3, decodifica e injeta o áudio no **fluxo do microfone da call** — quem está na call ouve o efeito como se saísse do mic do usuário. O rodapé "Powered by Myinstants" atende aos termos do site.
+- **Seletor de emoji, GIF e figurinha** ao lado do campo de mensagem, com abas e busca.
+- **Perfil do membro no estilo Discord:** moldura de avatar, efeito de perfil, placa de identificação, bio do servidor, servidores em comum, pronomes/bio global quando a API liberar e status personalizado.
+- Limites: sem call conectada o som não é enviado (o app avisa); bio global, pronomes e coleção de jogos dependem de endpoint que o Discord recusa para tokens de bot.
+
 ### Conexão e lista de servidores
 
 - O aplicativo agora diferencia **token validado pela API** de **bot efetivamente online no Gateway**. A interface só mostra `BOT ONLINE` depois de receber `READY` ou `RESUMED`.
@@ -108,7 +116,7 @@ Este programa controla uma **conta de bot**; não transforma o bot em uma conta 
 - O bot não herda Nitro nem os recursos de uma conta pessoal.
 - Vídeos são enviados como anexos. A reprodução inline depende do formato, tamanho e cliente Discord que recebe a mensagem.
 - A API oficial valida se avatar e banner podem ser alterados para aquela conta. Se houver restrição, o app exibe o erro retornado pelo Discord.
-- Ainda não há chamadas de voz/vídeo, compartilhamento de tela, stickers, threads, fóruns, respostas, reações, busca, notificações nativas ou gerenciamento completo de permissões.
+- Ainda não há compartilhamento de tela, threads, fóruns, respostas, reações, busca, notificações nativas ou gerenciamento completo de permissões. Chamadas de voz funcionam (envio e recebimento de áudio); os botões de câmera, tela e atividades existem na interface mas estão desativados, à espera das funções futuras.
 
 ## Estrutura
 

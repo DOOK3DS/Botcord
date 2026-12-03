@@ -16,6 +16,9 @@ pub struct DiscordUser {
     /// Itens colecionáveis, como a placa de identificação (`nameplate`).
     #[serde(default)]
     pub collectibles: Option<serde_json::Value>,
+    /// Efeito de perfil (`{ id }`), disponível no objeto do usuário.
+    #[serde(default)]
+    pub profile_effect: Option<serde_json::Value>,
     #[serde(default)]
     #[allow(dead_code)]
     pub bot: bool,
@@ -114,6 +117,12 @@ pub struct Member {
     /// Itens colecionáveis, como a placa de identificação (`nameplate`).
     #[serde(default)]
     pub collectibles: Option<serde_json::Value>,
+    /// Efeito de perfil (JSON do Discord com `id`/`sku_id`).
+    #[serde(default)]
+    pub profile_effect: Option<serde_json::Value>,
+    /// Bio específica do servidor (vem no objeto do membro, quando definida).
+    #[serde(default)]
+    pub bio: Option<String>,
 }
 
 impl Member {
@@ -184,10 +193,24 @@ pub struct MessageAuthor {
     /// Itens colecionáveis, como a placa de identificação (`nameplate`).
     #[serde(default)]
     pub collectibles: Option<serde_json::Value>,
+    /// Efeito de perfil (JSON do Discord com `id`/`sku_id`).
+    #[serde(default)]
+    pub profile_effect: Option<serde_json::Value>,
     #[serde(default)]
     pub bot: bool,
 }
 
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all(serialize = "camelCase"))]
+pub struct StickerItem {
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub format_type: u64,
+}
 
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
 #[serde(rename_all(serialize = "camelCase"))]
@@ -196,7 +219,6 @@ pub struct DiscordMessage {
     pub id: String,
     #[serde(default)]
     pub channel_id: String,
-    /// Ausente em mensagens diretas — é assim que o app distingue DMs de canais.
     pub guild_id: Option<String>,
     #[serde(default)]
     pub content: String,
@@ -206,25 +228,53 @@ pub struct DiscordMessage {
     pub author: MessageAuthor,
     #[serde(default)]
     pub attachments: Vec<Attachment>,
-    /// Tipo da mensagem: 0 comum, 7 entrada no servidor, 8 a 11 impulsos, 19 resposta.
     #[serde(rename = "type", default)]
     pub kind: u64,
-    /// Flags da mensagem (8192 = mensagem de voz).
     #[serde(default)]
     pub flags: u64,
-    /// Embeds (cartões, GIFs do seletor, mensagens de webhook). Ficam como JSON cru para a interface.
     #[serde(default)]
     pub embeds: Vec<serde_json::Value>,
-    /// Figurinhas. Cada item tem id, name e format_type.
     #[serde(default)]
-    pub sticker_items: Vec<serde_json::Value>,
-    /// Componentes (botões e menus) de mensagens de bot e webhook.
-    #[serde(default)]
-    pub components: Vec<serde_json::Value>,
-    /// Presente quando a mensagem foi enviada por um webhook.
+    pub sticker_items: Vec<StickerItem>,
     #[serde(default)]
     pub webhook_id: Option<String>,
 }
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all(serialize = "camelCase"))]
+pub struct StickerPack {
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub stickers: Vec<StickerItem>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all(serialize = "camelCase"))]
+pub struct GifResult {
+    #[serde(default)]
+    pub url: String,
+    #[serde(default)]
+    pub src: String,
+    #[serde(default)]
+    pub width: u64,
+    #[serde(default)]
+    pub height: u64,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[serde(rename_all(serialize = "camelCase"))]
+pub struct GuildEmoji {
+    #[serde(default)]
+    pub id: Option<String>,
+    #[serde(default)]
+    pub name: Option<String>,
+    #[serde(default)]
+    pub animated: bool,
+}
+
 
 #[cfg(test)]
 mod message_tests {
@@ -245,7 +295,7 @@ mod message_tests {
         }"#).expect("mensagem de webhook deve ser lida");
         assert_eq!(webhook.webhook_id.as_deref(), Some("77"));
         assert_eq!(webhook.embeds.len(), 1);
-        assert_eq!(webhook.sticker_items[0]["format_type"], 4);
+        assert_eq!(webhook.sticker_items[0].format_type, 4);
 
         let voice: DiscordMessage = serde_json::from_str(r#"{
             "id": "1", "channel_id": "2", "content": "", "timestamp": "t",

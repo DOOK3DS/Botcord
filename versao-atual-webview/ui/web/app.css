@@ -276,49 +276,177 @@ svg { display: block; flex-shrink: 0; }
 .voice-user span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voice-user .avatar { width: 24px; height: 24px; }
 
-/* Painel de voz conectada (acima do painel do usuário) */
+/* Card flutuante embaixo, no desenho do Discord: sangra por cima do rail
+   (margem negativa à esquerda) e junta o painel de voz com o do usuário. */
+.panels {
+  position: relative;
+  z-index: 10;
+  margin: 0 10px 10px -62px;
+  background: var(--bg-user);
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+}
+/* O rail reserva espaço para o card não cobrir os ícones de servidor. */
+.guilds { padding-bottom: 72px; }
+body.in-voice .guilds { padding-bottom: 178px; }
+
+/* Painel de voz conectada (aparece só durante a call): status com ping em
+   cima, botões de mídia e efeitos sonoros embaixo — mesma ordem do Discord. */
 .voice-panel {
+  position: relative;
   flex-shrink: 0;
-  padding: 8px 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-bottom: 1px solid var(--divider);
+  min-width: 0;
+}
+.vp-top { display: flex; align-items: center; gap: 4px; }
+.vp-status { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.vp-ping {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: rgba(35, 165, 89, .16);
+  color: var(--green);
+}
+.vp-ping svg { width: 18px; height: 18px; }
+.vp-ping.pending { background: rgba(240, 178, 50, .16); color: var(--yellow); }
+.voice-panel .voice-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.voice-title { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--green); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-title.pending { color: var(--yellow); }
+.voice-sub { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Botões de status (ruído + desligar) à direita da linha de conexão. */
+.vp-buttons { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.vp-buttons .icon-btn { border-radius: 8px; }
+#noise-btn { opacity: .5; }
+#noise-btn:disabled { cursor: not-allowed; }
+#noise-btn:disabled:hover { background: transparent; color: var(--text-2); }
+/* Câmera, tela, atividades e efeitos sonoros: colunas iguais, mesmo botão
+   com borda do Discord (32 de altura, raio 8, borda 1px). `relative` ancora
+   o painel de efeitos sonoros nesta fileira. */
+.vp-actions { position: relative; display: flex; align-items: center; gap: 8px; }
+.vp-action {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  border: 1px solid var(--divider);
+  border-radius: 8px;
   background: var(--bg-side);
-  border-top: 1px solid #232428;
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+}
+.vp-action:hover { background: var(--bg-hover); color: var(--text); }
+.vp-action svg { width: 20px; height: 20px; }
+.vp-action.media { opacity: .5; }
+.vp-action.media:disabled { cursor: not-allowed; }
+.vp-action.media:disabled:hover { background: var(--bg-side); color: var(--text-2); }
+.vp-action.lit { color: var(--text-strong); background: var(--bg-active); }
+
+/* Painel do usuário: uma linha só, igual ao Discord — avatar e nome à
+   esquerda (com a placa atrás) e microfone, saída e ajustes à direita. */
+.user-panel {
+  position: relative;
+  flex-shrink: 0;
+  height: 56px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.user-id {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-width: 0;
+  padding: 5px 6px;
+  margin-left: -6px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: left;
 }
-.voice-panel .voice-text { flex: 1; min-width: 0; }
-.voice-title { font-size: 14px; font-weight: 600; color: var(--green); }
-.voice-title.pending { color: var(--yellow); }
-.voice-sub { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.voice-leave {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--text-strong);
-  background: var(--danger);
-}
-.voice-leave:hover { background: #a1262a; }
-
-/* Painel do usuário */
-.user-panel {
-  position: relative;
-  height: 52px;
-  flex-shrink: 0;
-  padding: 0 8px;
-  background: var(--bg-user);
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-.user-id { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 4px; border-radius: 4px; cursor: pointer; }
 .user-id:hover { background: var(--bg-hover); }
 .user-id .avatar { width: 32px; height: 32px; }
+/* A placa fica por baixo do conteúdo, como na lista de membros. */
+.user-id > * { position: relative; z-index: 1; }
+.user-id.has-plate::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg,
+    rgba(var(--plate, 88, 101, 242), .1) 0%,
+    rgba(var(--plate, 88, 101, 242), .26) 55%,
+    rgba(var(--plate, 88, 101, 242), .55) 100%);
+}
+.user-id.has-plate:hover::before {
+  background: linear-gradient(90deg,
+    rgba(var(--plate, 88, 101, 242), .14) 0%,
+    rgba(var(--plate, 88, 101, 242), .34) 55%,
+    rgba(var(--plate, 88, 101, 242), .65) 100%);
+}
+.user-id.has-plate::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--plate-url);
+  background-position: right center;
+  background-size: auto 100%;
+  background-repeat: no-repeat;
+  opacity: .85;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .5) 35%, #000 72%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, .5) 35%, #000 72%);
+}
+.user-id.has-plate .user-name { text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
 .user-meta { min-width: 0; line-height: 1.2; }
-.user-name { font-size: 14px; font-weight: 600; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.user-sub { font-size: 12px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-name { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.user-sub { font-size: 12px; line-height: 13px; font-weight: 500; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Fileira de áudio do painel do usuário: microfone e saída como botões
+   divididos (parte principal 32 + chevron 16, com 1px de vão) e a
+   engrenagem de configurações — mesma composição do Discord. */
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.user-panel .audio-split {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 32px;
+}
+.user-panel .audio-split .audio-main {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px 0 0 8px;
+}
+.user-panel .audio-split .audio-chev {
+  width: 16px;
+  height: 32px;
+  border-radius: 0 8px 8px 0;
+}
+.user-panel .audio-split .audio-chev svg { width: 16px; height: 16px; }
+.user-panel .audio-split .icon-btn:hover { background: rgba(78, 80, 88, .6); color: var(--text); }
+/* Mudo/surdo: fundo vermelho a 12% (24% no hover), como no Discord. */
+.user-panel .audio-split.off .audio-main,
+.user-panel .audio-split.off .audio-chev { background: rgba(242, 63, 67, .12); color: var(--red); }
+.user-panel .audio-split.off .audio-main:hover,
+.user-panel .audio-split.off .audio-chev:hover { background: rgba(242, 63, 67, .24); color: var(--red); }
+.user-panel .icon-btn { width: 32px; height: 32px; border-radius: 8px; }
+.user-panel .icon-btn svg { width: 20px; height: 20px; }
+.user-panel .icon-btn.lit { color: var(--text-strong); background: rgba(78, 80, 88, .6); }
 .icon-btn {
   width: 32px;
   height: 32px;
@@ -330,17 +458,6 @@ svg { display: block; flex-shrink: 0; }
   flex-shrink: 0;
 }
 .icon-btn:hover { background: rgba(78, 80, 88, .6); color: var(--text); }
-.icon-btn.off::after {
-  content: "";
-  position: absolute;
-  width: 26px;
-  height: 2px;
-  background: var(--red);
-  transform: rotate(-45deg);
-  border-radius: 1px;
-}
-.icon-btn.off { color: var(--text-2); }
-.icon-btn.off::after { width: 24px; }
 
 /* Avatar com indicador de status: iniciais por baixo, foto por cima (some se não carregar) */
 .avatar { position: relative; flex-shrink: 0; width: 32px; height: 32px; border-radius: 50%; }
@@ -674,6 +791,23 @@ svg { display: block; flex-shrink: 0; }
 }
 .member.offline .mname { color: var(--text-muted); }
 .member .bot-tag { top: 0; }
+.member.has-status { height: 52px; }
+.member .mtext {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.2;
+}
+.member .mtext .mname { flex: none; }
+.member .mstatus {
+  font-size: 12px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* Cartão de perfil (popout) */
 .popout-layer { position: fixed; inset: 0; z-index: 50; }
@@ -682,7 +816,9 @@ svg { display: block; flex-shrink: 0; }
   width: 340px;
   background: var(--bg-floating);
   border-radius: 8px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: calc(100vh - 16px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
   user-select: text;
 }
@@ -725,11 +861,55 @@ svg { display: block; flex-shrink: 0; }
 .pop-body { padding: 12px 16px 16px 16px; }
 .pop-name { font-size: 22px; font-weight: 700; color: var(--text-strong); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pop-user { font-size: 14px; color: var(--text-2); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pop-pronouns { font-size: 12px; color: var(--text-2); margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pop-bio { margin-top: 12px; font-size: 14px; line-height: 1.4; color: var(--text); word-break: break-word; }
+.pop-bio.clamped .pop-bio-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pop-bio-more {
+  margin-top: 6px;
+  padding: 0;
+  background: none;
+  color: var(--text-strong);
+  font-size: 13px;
+  font-weight: 600;
+}
+.pop-bio-more:hover { text-decoration: underline; }
+.pop-mutual { margin-top: 12px; padding: 10px 12px; }
+.pop-mutual-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.pop-mutual-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--bg-floating);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+}
+.pop-mutual-icon img { width: 100%; height: 100%; object-fit: cover; }
+.pop-mutual-icon.fallback { background: var(--c, var(--brand)); }
 .pop-status { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; color: var(--text); }
 .pop-status .dot { width: 10px; height: 10px; border-radius: 50%; background: #80848e; }
 .pop-status .dot.online { background: var(--green); }
 .pop-status .dot.idle { background: var(--yellow); }
 .pop-status .dot.dnd { background: var(--red); }
+.pop-custom-status {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border-left: 3px solid var(--text-muted);
+  background: rgba(255, 255, 255, .06);
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text);
+  word-break: break-word;
+}
 .pop-divider { height: 1px; background: var(--divider); margin: 12px 0; }
 .pop-section { background: var(--bg-side); border-radius: 8px; padding: 12px; }
 .pop-section + .pop-section { margin-top: 10px; }
@@ -866,7 +1046,6 @@ svg { display: block; flex-shrink: 0; }
 .opt .check-slot svg { width: 16px; height: 16px; }
 .att-file svg { width: 32px; height: 32px; color: var(--text-2); }
 .messages-empty .big svg { width: 36px; height: 36px; }
-.voice-leave svg { width: 18px; height: 18px; }
 .chat-header .title svg { width: 24px; height: 24px; color: var(--text-muted); }
 .chat-header .icon-btn svg { width: 24px; height: 24px; }
 .user-panel .icon-btn svg { width: 20px; height: 20px; }
@@ -1193,7 +1372,7 @@ svg { display: block; flex-shrink: 0; }
 .status-menu {
   position: absolute;
   left: 8px;
-  bottom: 60px;
+  bottom: calc(100% + 8px);
   width: 220px;
   padding: 8px;
   border-radius: 8px;
@@ -1389,11 +1568,126 @@ svg { display: block; flex-shrink: 0; }
 .folder-swatch.selected { box-shadow: 0 0 0 3px var(--bg-chat), 0 0 0 5px #fff; }
 #folder-delete { flex: 0 0 auto; padding: 0 14px; background: var(--danger, #da373c); color: #fff; }
 
-/* Painel do usuário no estilo do Discord: microfone com seta, fone e engrenagem */
-.btn-pair { display: flex; align-items: center; }
-.icon-btn.chev { width: 16px; height: 32px; margin-left: -4px; }
-.icon-btn.chev svg { width: 14px; height: 14px; }
-.user-panel .icon-btn svg { width: 20px; height: 20px; }
+/* Painel de efeitos sonoros (sons públicos do Myinstants): abre para cima
+   da fileira de botões, alinhado à direita do card. */
+.soundboard {
+  position: absolute;
+  /* Encaixa na largura do card (12px de padding do painel de voz em cada
+     lado), alinhado às bordas do card e abrindo para cima da fileira. */
+  left: -12px;
+  right: -12px;
+  bottom: calc(100% + 8px);
+  max-width: calc(100vw - 12px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-floating);
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  z-index: 55;
+  overflow: hidden;
+}
+.sb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px 12px;
+}
+.sb-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  color: var(--text-strong);
+}
+.sb-close {
+  background: none;
+  border: 0;
+  padding: 3px;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  line-height: 0;
+}
+.sb-close:hover { background: var(--bg-hover); color: var(--text); }
+.sb-search { position: relative; margin: 0 10px 8px; }
+.sb-search > span {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+  line-height: 0;
+}
+.sb-search > span svg { width: 16px; height: 16px; }
+.sb-search input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px 0 30px;
+  border: 1px solid var(--divider);
+  border-radius: 4px;
+  background: var(--bg-guilds);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  user-select: text;
+}
+.sb-search input:focus { border-color: var(--brand); }
+.sb-cats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 0 10px 8px;
+  max-height: 74px;
+  overflow-y: auto;
+}
+.sb-cat {
+  border: 1px solid var(--divider);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 9px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.sb-cat:hover { background: var(--bg-hover); color: var(--text); }
+.sb-cat.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+.sb-list { max-height: 236px; overflow-y: auto; padding: 0 6px 6px; }
+.sb-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.sb-row:hover { background: var(--bg-hover); }
+.sb-row .sb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sb-row .sb-play { flex-shrink: 0; display: grid; place-items: center; color: var(--brand); line-height: 0; }
+.sb-row .sb-play svg { width: 16px; height: 16px; }
+.sb-empty { padding: 16px 8px; font-size: 13px; color: var(--text-muted); text-align: center; }
+.sb-credit {
+  border: 0;
+  border-top: 1px solid var(--divider);
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-size: 11px;
+  padding: 7px;
+  cursor: pointer;
+}
+.sb-credit:hover { text-decoration: underline; }
 
 /* Moldura do avatar (decoração de perfil), por cima da foto.
    O Phoenix desenha a moldura com 1,2x o tamanho do avatar, centrada. */
@@ -1411,8 +1705,52 @@ svg { display: block; flex-shrink: 0; }
 }
 /* O ponto de status fica por cima da moldura (o Discord recorta o encaixe). */
 .avatar > .status-dot,
-.pop-avatar > .status-dot { z-index: 2; }
+.pop-avatar > .status-dot { z-index: 3; }
 .pop-avatar { position: relative; }
+
+/* Moldura nova (avatar frame): camadas da loja de colecionáveis, 1,2x o avatar. */
+.avatar-frame {
+  position: absolute;
+  inset: -12%;
+  pointer-events: none;
+  z-index: 2;
+}
+.avatar-frame-layer,
+.pop-avatar .avatar-frame-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: contain;
+  border-radius: 0;
+  pointer-events: none;
+}
+
+/* Efeito de perfil: fica atrás do conteúdo do cartão, cobrindo banner e avatar. */
+.profile-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.profile-fx .fx-still,
+.profile-fx .fx-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  border-radius: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+.profile-fx .fx-layer { object-fit: contain; }
+.pop-banner,
+.pop-avatar-row,
+.nameplate,
+.pop-body { position: relative; z-index: 1; }
 
 /* Placa de identificação (nameplate) do perfil */
 .nameplate {
@@ -1499,3 +1837,164 @@ svg { display: block; flex-shrink: 0; }
 }
 .member.has-plate > * { position: relative; z-index: 1; }
 .member.has-plate .mname { text-shadow: 0 1px 2px rgba(0, 0, 0, .8); }
+
+/* Seletor de emoji, GIF e figurinha */
+.picker {
+  position: relative;
+  z-index: 5;
+  width: min(480px, 100%);
+  margin: 0 16px 10px 16px;
+  background: var(--bg-floating);
+  border: 1px solid var(--divider);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 0 8px;
+}
+.picker-tabs { display: flex; gap: 4px; }
+.picker-tab {
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.picker-tab:hover { color: var(--text); background: var(--bg-hover); }
+.picker-tab.active { color: var(--text-strong); background: var(--bg-active); }
+.picker-close {
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  font-size: 20px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.picker-close:hover { color: var(--text-strong); background: var(--bg-hover); }
+.picker-search-wrap { padding: 8px; }
+.picker-search {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--bg-input);
+  border: 0;
+  border-radius: 4px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  outline: none;
+}
+.picker-search::placeholder { color: var(--text-muted); }
+.picker-body {
+  max-height: 300px;
+  overflow-y: auto;
+  padding: 0 8px 10px 8px;
+}
+.picker-section {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  padding: 8px 2px 4px 2px;
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 4px;
+}
+.picker-emoji {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  font-size: 24px;
+  line-height: 1;
+  padding: 6px 0;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.picker-emoji img { width: 28px; height: 28px; object-fit: contain; }
+.picker-emoji:hover { background: var(--bg-hover); }
+.picker-gif-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+.picker-gif {
+  position: relative;
+  border: 0;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--bg-hover);
+  aspect-ratio: 16 / 10;
+}
+.picker-gif video,
+.picker-gif img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.picker-gif:hover { outline: 2px solid var(--brand); }
+.picker-sticker-grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.picker-sticker {
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 64px;
+}
+.picker-sticker img { max-width: 72px; max-height: 72px; object-fit: contain; }
+.picker-sticker:hover { background: var(--bg-hover); }
+.picker-fallback {
+  font-size: 11px;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-empty {
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 28px 8px;
+}
+
+/* Botões de emoji, GIF e figurinha ao lado do campo de mensagem */
+.composer-actions {
+  display: flex;
+  gap: 2px;
+  align-self: flex-end;
+  margin: 0 0 8px 6px;
+}
+.composer-action {
+  background: none;
+  border: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+}
+.composer-action:hover { color: var(--text-strong); background: var(--bg-hover); }
+.composer-action.active { color: var(--text-strong); background: var(--bg-active); }
+.composer-action svg { width: 22px; height: 22px; }

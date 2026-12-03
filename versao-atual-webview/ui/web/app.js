@@ -17,6 +17,7 @@
     headphones: svg('<path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="13" width="4.5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="4.5" height="7" rx="2" fill="currentColor"/>'),
     gear: svg('<circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'),
     phoneOff: svg('<path d="M3.2 13.4C5.2 11.2 8.4 10 12 10s6.8 1.2 8.8 3.4c.5.6.5 1.4 0 2l-2.2 2.2c-.5.5-1.3.6-1.9.2l-2.3-1.6c-.5-.3-.8-.9-.7-1.5l.1-.9c-.9-.3-1.9-.5-2.9-.5s-2 .2-2.9.5l.1.9c.1.6-.2 1.2-.7 1.5l-2.3 1.6c-.6.4-1.4.3-1.9-.2l-2.2-2.2c-.5-.5-.5-1.4 0-2z" fill="currentColor"/>'),
+    signal: svg('<path d="M12 19.1a1.9 1.9 0 1 1 0 3.8 1.9 1.9 0 0 1 0-3.8z" fill="currentColor"/><path d="M5.7 14.4a9 9 0 0 1 12.6 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M2.5 10.6a13.5 13.5 0 0 1 19 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'),
     plus: svg('<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
     users: svg('<circle cx="9" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="9" r="2.8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17.5 14.2c2.4.3 3.9 2 4.2 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
     search: svg('<circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
@@ -26,6 +27,16 @@
     file: svg('<path d="M6 3h8l4 4v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2"/>'),
     arrow: svg('<path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
     logo: svg('<path d="M7.5 6.5c2-1 3-1.2 4.5-1.3l.4.8c1.3-.2 2.7-.2 4 0l.4-.8c1.5.1 2.5.3 4.5 1.3 1.9 2.8 2.8 5.8 2.9 9.5-1.6 1.3-3.1 2.1-4.6 2.5l-1-1.6c.6-.2 1.2-.5 1.8-.9l-.5-.4c-3.2 1.5-6.8 1.5-10 0l-.5.4c.6.4 1.2.7 1.8.9l-1 1.6c-1.5-.4-3-1.2-4.6-2.5.1-3.7 1-6.7 2.9-9.5zM9.3 13.6c-.9 0-1.6.9-1.6 2s.7 2 1.6 2 1.6-.9 1.6-2-.7-2-1.6-2zm5.4 0c-.9 0-1.6.9-1.6 2s.7 2 1.6 2 1.6-.9 1.6-2-.7-2-1.6-2z" fill="currentColor"/>', 'logo'),
+    // Câmera, compartilhar tela e atividades: botões de mídia ainda desativados.
+    video: svg('<rect x="3" y="6.5" width="12.5" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 11l4.5-2.6v7.2L15.5 13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'),
+    screen: svg('<rect x="3" y="4.5" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 14V8M9.5 10.5L12 8l2.5 2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 17.5v3M9 20.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    activity: svg('<path d="M12 2.5c3.2 1.6 5 4.6 5 8.1 0 1.4-.3 2.8-.9 4.1H7.9A11.4 11.4 0 0 1 7 10.6c0-3.5 1.8-6.5 5-8.1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="1.8" fill="currentColor"/><path d="M8.6 16.6L6 21l3.6-1.6M15.4 16.6L18 21l-3.6-1.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>'),
+    megaphone: svg('<path d="M5.5 9.5H9l7.5-4.5v14L9 14.5H5.5A1.5 1.5 0 0 1 4 13v-2a1.5 1.5 0 0 1 1.5-1.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.6 14.6V19a1.6 1.6 0 0 0 3.2 0v-3.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.6 9.4a4 4 0 0 1 0 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    // Supressão de ruído (Krisp): ondas de equalizador, ainda desativada.
+    noise: svg('<path d="M4 10v4M8 7v10M12 4.5v15M16 7v10M20 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
+    micOff: svg('<rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'),
+    headphonesOff: svg('<path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="13" width="4.5" height="7" rx="2" fill="currentColor"/><rect x="16.5" y="13" width="4.5" height="7" rx="2" fill="currentColor"/><path d="M4 4l16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'),
+    play: svg('<path d="M8 5.4v13.2L19 12z" fill="currentColor"/>'),
   };
 
   // ------------------------------------------------------------------
@@ -76,24 +87,116 @@
     clover: '#047B20', lemon: '#F6CD12', white: '#FFFFFF', black: '#000000',
   };
 
+  const CDN = 'https://cdn.discordapp.com';
+
+  function cdnAsset(path) {
+    if (!path || typeof path !== 'string') return null;
+    if (/^(https?:|data:|blob:)/i.test(path)) return path;
+    return CDN + (path.startsWith('/') ? path : '/' + path);
+  }
+
   // Moldura: o Discord serve o item novo pela loja de colecionáveis e mantém o
   // caminho antigo (avatar-decoration-presets) como alternativa.
   function decoStill(data) {
     const asset = data.asset;
     const sku = data.sku_id || data.skuId;
-    if (sku) return `https://cdn.discordapp.com/media/v1/collectibles-shop/${sku}/static?asset=${encodeURIComponent(asset)}`;
-    return `https://cdn.discordapp.com/avatar-decoration-presets/${asset}.png?size=96&passthrough=false`;
+    if (sku) return `${CDN}/media/v1/collectibles-shop/${sku}/static?asset=${encodeURIComponent(asset)}`;
+    return `${CDN}/avatar-decoration-presets/${asset}.png?size=96&passthrough=false`;
   }
 
   function decoLegacy(data) {
-    return `https://cdn.discordapp.com/avatar-decoration-presets/${data.asset}.png?size=96&passthrough=false`;
+    return `${CDN}/avatar-decoration-presets/${data.asset}.png?size=96&passthrough=false`;
   }
 
   // Só molduras animadas (asset começando com "a_") têm versão em movimento.
   function decoAnimated(data) {
     const asset = data.asset || '';
     if (!asset.startsWith('a_')) return null;
-    return `https://cdn.discordapp.com/avatar-decoration-presets/${asset}.webp?size=96&animated=true`;
+    return `${CDN}/avatar-decoration-presets/${asset}.webp?size=96&animated=true`;
+  }
+
+  // Os colecionáveis podem vir como objeto ({ nameplate }) ou como lista de
+  // itens ({ type: 2 } placa, { type: 3 } moldura). Normalizamos os dois.
+  function collectibleItems(collectibles) {
+    if (!collectibles) return [];
+    if (Array.isArray(collectibles)) return collectibles.filter((it) => it && typeof it === 'object');
+    if (typeof collectibles !== 'object') return [];
+    const items = [];
+    if (collectibles.nameplate) items.push({ ...collectibles.nameplate, type: 2 });
+    for (const key of ['avatar_frame', 'avatarFrame', 'profile_frame', 'profileFrame']) {
+      if (collectibles[key]) items.push({ ...collectibles[key], type: 3 });
+    }
+    if (!items.length) items.push(collectibles);
+    return items;
+  }
+
+  function plateOf(collectibles) {
+    return collectibleItems(collectibles).find((it) => it && (Number(it.type) === 2 ||
+      it.nameplate || it.asset && String(it.asset).startsWith('nameplates/'))) || null;
+  }
+
+  function frameOf(collectibles) {
+    return collectibleItems(collectibles).find((it) => it && (Number(it.type) === 3 ||
+      it.avatar_frame || it.avatarFrame || it.profile_frame || it.profileFrame)) || null;
+  }
+
+  // Moldura nova (avatar frame), vinda dos colecionáveis do membro. Pode ter
+  // camadas próprias; sem elas, usamos o asset/sku direto na loja.
+  function frameInfo(collectibles, product) {
+    const frame = frameOf(collectibles);
+    const productItem = product && Array.isArray(product.items)
+      ? product.items.find((it) => it && (Number(it.type) === 3 || Array.isArray(it.layers)))
+      : null;
+    if (!frame && !productItem) return null;
+    const sku = (frame && (frame.sku_id || frame.skuId || frame.id)) ||
+      (productItem && (productItem.sku_id || productItem.skuId)) ||
+      (product && (product.sku_id || product.skuId)) || '';
+    const layers = (frame && Array.isArray(frame.layers) && frame.layers) ||
+      (productItem && Array.isArray(productItem.layers) && productItem.layers) || [];
+    const built = layers.map((layer, index) => {
+      if (!layer || typeof layer !== 'object') return null;
+      const direct = layer.src || (layer.asset && String(layer.asset).startsWith('http') ? layer.asset : null);
+      const layerKey = layer.id || layer.asset || layer.type || 'static';
+      const url = direct ? cdnAsset(direct)
+        : sku && layerKey
+          ? `${CDN}/media/v1/collectibles-shop/${sku}/${layerKey}/static`
+          : null;
+      if (!url) return null;
+      const orderKey = String(layer.order ?? index);
+      const order = orderKey === 'back' ? 0 : orderKey === 'front' ? 2 : (Number(orderKey) || 0);
+      return { url, order };
+    }).filter(Boolean);
+    if (!built.length && sku) built.push({ url: `${CDN}/media/v1/collectibles-shop/${sku}/static`, order: 0 });
+    if (!built.length && frame && frame.asset) built.push({ url: cdnAsset(frame.asset), order: 0 });
+    return built.length ? { sku, layers: built.sort((a, b) => a.order - b.order) } : null;
+  }
+
+  // Efeito de perfil: o produto colecionável descreve as camadas e o quadro
+  // estático. Sem produto, guardamos ao menos o sku para tentar de novo depois.
+  function effectInfo(effect, product) {
+    if (!effect && !product) return null;
+    const items = product && Array.isArray(product.items) ? product.items : [];
+    const item = items.find((it) => it && Array.isArray(it.effects) && it.effects.length) ||
+      items.find((it) => it && Number(it.type) === 1) || null;
+    const effects = item && Array.isArray(item.effects) ? item.effects : [];
+    const layers = effects.map((fx, index) => {
+      if (!fx) return null;
+      const random = Array.isArray(fx.randomizedSources) && fx.randomizedSources.length
+        ? fx.randomizedSources[0]
+        : null;
+      const url = fx.src || random || fx.staticFrameSrc || fx.static_frame_src;
+      if (!url) return null;
+      return {
+        url: cdnAsset(url),
+        position: fx.position || 'center',
+        zIndex: Number(fx.zIndex ?? fx.z_index ?? (index + 1)) || (index + 1),
+      };
+    }).filter(Boolean);
+    const still = item && (item.staticFrameSrc || item.static_frame_src ||
+      item.reducedMotionSrc || item.reduced_motion_src || item.thumbnailPreviewSrc);
+    const sku = effect && (effect.sku_id || effect.skuId || effect.id);
+    if (!layers.length && !still && !sku) return null;
+    return { sku: sku || '', still: still ? cdnAsset(still) : null, layers };
   }
 
   // Avatar com iniciais por baixo: se a imagem não carregar, as iniciais aparecem.
@@ -103,17 +206,23 @@
   function noteCosmetics(id, user) {
     if (!id || !user) return;
     const deco = user.avatarDecorationData && user.avatarDecorationData.asset ? user.avatarDecorationData : null;
-    const plate = user.collectibles && user.collectibles.nameplate && user.collectibles.nameplate.asset
-      ? user.collectibles.nameplate
-      : null;
+    const plate = plateOf(user.collectibles);
+    const effect = user.profileEffect || (user.collectibles &&
+      (user.collectibles.profile_effect || user.collectibles.profileEffect)) || null;
+    const frame = frameInfo(user.collectibles, user.profileFrameProduct);
+    const fx = effectInfo(effect, user.profileEffectProduct);
+    const fxReady = Boolean(fx && ((fx.layers && fx.layers.length) || fx.still));
     const prev = S.cosmetics[id] || {};
     S.cosmetics[id] = {
+      ...prev,
       decoration: deco ? decoStill(deco) : prev.decoration || null,
       decorationLegacy: deco ? decoLegacy(deco) : prev.decorationLegacy || null,
       animation: deco ? decoAnimated(deco) : prev.animation || null,
-      nameplate: plate ? `https://cdn.discordapp.com/assets/collectibles/${plate.asset}static.png` : prev.nameplate || null,
+      nameplate: plate ? `${CDN}/assets/collectibles/${plate.asset}static.png` : prev.nameplate || null,
       plateLabel: (plate && plate.label) || prev.plateLabel || '',
       palette: (plate && NAMEPLATE_PALETTE[plate.palette]) || prev.palette || null,
+      frame: frame || prev.frame || null,
+      effect: fxReady ? fx : (prev.effect || fx || null),
     };
   }
 
@@ -143,15 +252,51 @@
       `onerror="if(this.dataset.fallback){this.src=this.dataset.fallback;delete this.dataset.fallback;}else{this.remove();}">`;
   }
 
+  function frameHtml(id) {
+    const cos = S.cosmetics[id];
+    if (!cos || !cos.frame || !cos.frame.layers || !cos.frame.layers.length) return '';
+    const layers = cos.frame.layers.map((layer) =>
+      `<img class="avatar-frame-layer" src="${esc(layer.url)}" style="z-index:${Number(layer.order) || 0}" alt="" draggable="false" onerror="this.remove()">`
+    ).join('');
+    return `<span class="avatar-frame" aria-hidden="true">${layers}</span>`;
+  }
+
+  function effectHtml(id) {
+    const cos = S.cosmetics[id];
+    if (!cos || !cos.effect) return '';
+    const fx = cos.effect;
+    const layers = fx.layers.map((layer) => {
+      const position = typeof layer.position === 'string' ? layer.position : 'center';
+      return `<img class="fx-layer" src="${esc(layer.url)}" style="z-index:${layer.zIndex};object-position:${esc(position)}" alt="" draggable="false" onerror="this.remove()">`;
+    }).join('');
+    const still = fx.still && !fx.layers.length
+      ? `<img class="fx-still" src="${esc(fx.still)}" alt="" draggable="false" onerror="this.remove()">`
+      : '';
+    if (!layers && !still) return '';
+    return `<div class="profile-fx" aria-hidden="true">${still}${layers}</div>`;
+  }
+
   function avatarHtml(id, name, hash, status, extraClass) {
     const dot = status ? `<i class="status-dot ${esc(status)}"></i>` : '';
     return `<div class="avatar ${extraClass || ''}" style="--c:${colorFor(id)}">` +
       `<span class="initials">${esc(initialsOf(name))}</span>` +
-      `<img src="${esc(avatarUrl(id, hash))}" alt="" draggable="false" onerror="this.remove()">${decoHtml(id)}${dot}</div>`;
+      `<img src="${esc(avatarUrl(id, hash))}" alt="" draggable="false" onerror="this.remove()">${decoHtml(id)}${frameHtml(id)}${dot}</div>`;
   }
 
   function guildIconUrl(guild) {
     return `https://cdn.discordapp.com/icons/${guild.id}/${guild.icon}.png?size=96`;
+  }
+
+  // Ícone de um servidor em comum; usa as iniciais quando o bot não tem o ícone.
+  function mutualGuildHtml(item) {
+    const guild = S.guilds.find((g) => g.id === item.id);
+    const label = (guild && guild.name) || item.nick || 'Servidor em comum';
+    if (guild && guild.icon) {
+      return `<span class="pop-mutual-icon" title="${esc(label)}">` +
+        `<img src="${esc(guildIconUrl(guild))}" alt="${esc(label)}" loading="lazy" draggable="false" onerror="this.remove()"></span>`;
+    }
+    return `<span class="pop-mutual-icon fallback" title="${esc(label)}" style="--c:${colorFor(item.id)}">` +
+      `${esc(initialsOf(label))}</span>`;
   }
 
   function hm(timestamp) {
@@ -241,9 +386,26 @@
     collapsed: new Set(),
     membersOpen: true,
     search: '',
-    profile: null, // { userId, x, y, user }
+    profile: null, // { userId, x, y, user, bioOpen }
+    profileDetails: {}, // userId -> { bio, pronouns, mutualGuilds }
+    customStatuses: new Map(), // "guildId:userId" -> texto do status personalizado
+    // Servidores onde o bot já viu esse membro. O endpoint de perfil completo
+    // é recusado para bots, então os "servidores em comum" saem daqui.
+    userGuilds: new Map(), // userId -> Set(guildId)
+    // Seletor de emoji, GIF e figurinha (fica acima do campo de mensagem).
+    picker: { open: false, tab: 'emoji', query: '' },
+    gifTrending: [],
+    gifSearch: {}, // query -> lista de resultados
+    gifInFlight: new Set(), // consultas pedidas e ainda sem resposta (ou com erro)
+    gifTrendingAsked: false,
+    stickerPacks: null,
+    stickerPacksAsked: false,
+    guildStickers: null, // { guildId, list }
+    guildEmojis: new Map(), // guildId -> [{ id, name, animated }]
     devices: null, // { inputs, outputs, input, output }
     settingsOpen: false,
+    // Painel de efeitos sonoros (Myinstants): categorias, lista e busca.
+    sb: { open: false, cats: null, source: '', sounds: null, loading: false, asked: false, category: null, cache: {} },
     toastTimer: null,
     access: new Map(),
     gs: { open: false, guildId: null, tab: 'overview', confirm: null, openMember: null, memberFilter: '', bans: null },
@@ -280,6 +442,36 @@
   function statusOf(userId) {
     if (S.me && userId === S.me.id) return S.online ? 'online' : 'offline';
     return membersOf(S.selectedGuild).presences.get(userId) || 'offline';
+  }
+
+  function customStatusOf(guildId, userId) {
+    return S.customStatuses.get(`${guildId}:${userId}`) || '';
+  }
+
+  // Registra em qual servidor o membro apareceu. Vira "servidor em comum".
+  function noteMemberGuild(userId, guildId) {
+    if (!userId || !guildId) return;
+    let set = S.userGuilds.get(userId);
+    if (!set) { set = new Set(); S.userGuilds.set(userId, set); }
+    set.add(guildId);
+  }
+
+  // Servidores em comum entre o bot e o membro, a partir do que o app já viu.
+  // O servidor atual vem primeiro; o resto vai por nome. No perfil do próprio
+  // bot a seção não aparece: não faz sentido dizer "em comum" consigo mesmo.
+  function mutualGuildsOf(userId) {
+    if (S.me && userId === S.me.id) return [];
+    const ids = S.userGuilds.get(userId);
+    if (!ids || !ids.size) return [];
+    const items = Array.from(ids, (id) => ({ id, nick: null }));
+    items.sort((a, b) => {
+      if (a.id === S.selectedGuild) return -1;
+      if (b.id === S.selectedGuild) return 1;
+      const left = guildById(a.id);
+      const right = guildById(b.id);
+      return String(left ? left.name : '').localeCompare(String(right ? right.name : ''), 'pt-BR');
+    });
+    return items;
   }
 
   function userName(userId) {
@@ -456,13 +648,22 @@
       if (S.profile && S.profile.isMe) renderProfile();
       toast('Perfil do bot atualizado.');
     },
+    profileDetailsLoaded({ userId, details }) {
+      if (!userId) return;
+      S.profileDetails[userId] = details || {};
+      if (S.profile && S.profile.userId === userId) renderProfile();
+    },
     cosmeticsLoaded(data) {
       noteCosmetics(data.userId, {
         avatarDecorationData: data.avatarDecorationData,
         collectibles: data.collectibles,
+        profileEffect: data.profileEffect,
+        profileEffectProduct: data.profileEffectProduct,
+        profileFrameProduct: data.profileFrameProduct,
       });
       renderMembers();
       if (S.profile && S.profile.userId === data.userId) renderProfile();
+      if (S.me && S.me.id === data.userId) renderUserPanel();
     },
     guildLayout(data) {
       S.layout = { items: (data && data.items) || [] };
@@ -524,9 +725,48 @@
       S.gs.bans = data.bans;
       renderGuildSettings();
     },
+    stickerPacksLoaded(packs) {
+      S.stickerPacks = Array.isArray(packs) ? packs : [];
+      if (S.picker.open && S.picker.tab === 'sticker') renderPickerBody();
+    },
+    guildStickersLoaded(data) {
+      S.guildStickers = { guildId: data.guildId, list: Array.isArray(data.stickers) ? data.stickers : [] };
+      if (S.picker.open && S.picker.tab === 'sticker') renderPickerBody();
+    },
+    gifsLoaded(data) {
+      const gifs = Array.isArray(data.gifs) ? data.gifs : [];
+      if (!data.query) S.gifTrending = gifs;
+      else { S.gifInFlight.delete(data.query); S.gifSearch[data.query] = gifs; }
+      if (S.picker.open && S.picker.tab === 'gif') renderPickerBody();
+    },
+    guildEmojisLoaded(data) {
+      S.guildEmojis.set(data.guildId, Array.isArray(data.emojis) ? data.emojis : []);
+      if (S.picker.open && S.picker.tab === 'emoji') renderPickerBody();
+    },
+    soundboardCategories(cats) {
+      S.sb.cats = Array.isArray(cats) ? cats : [];
+      S.sb.loading = false;
+      renderSoundboard();
+    },
+    soundsLoaded(data) {
+      const sounds = Array.isArray(data.sounds) ? data.sounds : [];
+      if (S.sb.category) {
+        S.sb.cache[S.sb.category] = { source: data.source || '', sounds };
+      }
+      showSounds(data.source, sounds, S.sb.category);
+    },
+    soundQueued(data) {
+      const seconds = Number(data.seconds || 0);
+      const time = seconds ? ` (${seconds.toFixed(1).replace('.', ',')} s)` : '';
+      toast(`Tocando "${data.name}"${time} na call.`);
+    },
     membersChunk(data) {
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
-      for (const member of data.members) { entry.members.set(member.userId, member); noteCosmetics(member.userId, member); }
+      for (const member of data.members) {
+        entry.members.set(member.userId, member);
+        noteCosmetics(member.userId, member);
+        noteMemberGuild(member.userId, data.guildId);
+      }
       requestCosmetics(data.guildId, data.members.filter((m) => !cosmeticsKnown(m)).map((m) => m.userId));
       for (const [userId, status] of data.presences) entry.presences.set(userId, status);
       S.members.set(data.guildId, entry);
@@ -536,6 +776,7 @@
       const entry = S.members.get(data.guildId) || { members: new Map(), presences: new Map() };
       entry.members.set(data.member.userId, data.member);
       noteCosmetics(data.member.userId, data.member);
+      noteMemberGuild(data.member.userId, data.guildId);
       if (!cosmeticsKnown(data.member)) requestCosmetics(data.guildId, [data.member.userId]);
       S.members.set(data.guildId, entry);
       renderMembers();
@@ -546,6 +787,7 @@
         entry.members.delete(data.userId);
         entry.presences.delete(data.userId);
       }
+      S.customStatuses.delete(`${data.guildId}:${data.userId}`);
       renderMembers();
     },
     presenceUpdate(data) {
@@ -553,6 +795,14 @@
       entry.presences.set(data.userId, data.status);
       S.members.set(data.guildId, entry);
       renderMembers();
+    },
+    customStatusChanged(data) {
+      const key = `${data.guildId}:${data.userId}`;
+      const text = String(data.text || '').trim();
+      if (text) S.customStatuses.set(key, text);
+      else S.customStatuses.delete(key);
+      renderMembers();
+      if (S.profile && S.profile.userId === data.userId) renderProfile();
     },
     dmsLoaded(channels) {
       S.dms = channels;
@@ -578,6 +828,13 @@
     error(message) {
       toast(message, true);
       $('connect-btn').disabled = false;
+      // Um pedido do seletor falhou: mostra o estado vazio em vez de "Buscando…".
+      S.gifInFlight.clear();
+      if (S.picker.open) renderPickerBody();
+      if (S.sb.open) {
+        S.sb.loading = false;
+        renderSoundboard();
+      }
     },
   };
 
@@ -597,6 +854,7 @@
   // Ações do usuário
   // ------------------------------------------------------------------
   function chooseGuild(guildId) {
+    closePicker();
     S.selectedGuild = guildId;
     S.selectedChannel = null;
     S.selectedDm = null;
@@ -801,16 +1059,234 @@
     send({ type: 'sendMessage', channelId: S.selectedChannel, content });
   }
 
+  // ------------------------------------------------------------------
+  // Seletor de emoji, GIF e figurinha (fica acima do campo de mensagem)
+  // ------------------------------------------------------------------
+  // [caractere, nome em minúsculas e sem acento, para a busca]
+  const UNICODE_EMOJIS = [
+    ['😀', 'sorriso feliz'], ['😃', 'boca aberta'], ['😄', 'olhos fechados'], ['😁', 'sorriso brilhante'],
+    ['😆', 'sorrindo muito'], ['😅', 'sorrindo com suor'], ['😂', 'chorando de rir'], ['🤣', 'rolando no chao a rir'],
+    ['🙂', 'sorriso leve'], ['😉', 'piscando'], ['😊', 'bochechas coradas'], ['😇', 'anjo sorrindo'],
+    ['🥰', 'coracoes na cara'], ['😍', 'olhos de coracao'], ['🤩', 'estrelas nos olhos'], ['😘', 'beijo'],
+    ['😗', 'beijo fechado'], ['😋', 'saboreando'], ['😛', 'lingua para fora'], ['😜', 'piscando com lingua'],
+    ['🤪', 'maluco'], ['🤭', 'boca na mao'], ['🤫', 'silencio'], ['🤔', 'pensando'],
+    ['😐', 'neutro'], ['😑', 'sem expressao'], ['🙄', 'olhando para cima'], ['😏', 'sorrindo de lado'],
+    ['😒', 'desanimado'], ['🙁', 'triste leve'], ['😕', 'confuso'], ['🙃', 'de cabeca para baixo'],
+    ['😳', 'constrangido'], ['🥺', 'implorando'], ['😢', 'chorando'], ['😭', 'chorando muito'],
+    ['😱', 'gritando de susto'], ['😨', 'assustado'], ['😰', 'ansioso'], ['🤗', 'abracando'],
+    ['🙏', 'rezando ou por favor'], ['💪', 'forca'], ['👍', 'joinha para cima'], ['👎', 'joinha para baixo'],
+    ['👌', 'ok'], ['✌', 'vitoria'], ['🤞', 'dedos cruzados'], ['🤙', 'me liga'],
+    ['👈', 'apontando esquerda'], ['👉', 'apontando direita'], ['👆', 'apontando cima'], ['👇', 'apontando baixo'],
+    ['✋', 'mao levantada'], ['🖐', 'mao aberta'], ['👏', 'aplausos'], ['🙌', 'maos para o cima'],
+    ['👐', 'maos abertas'], ['🤝', 'aperto de mao'], ['❤', 'coracao vermelho'], ['🧡', 'coracao laranja'],
+    ['💛', 'coracao amarelo'], ['💚', 'coracao verde'], ['💙', 'coracao azul'], ['💜', 'coracao roxo'],
+    ['🖤', 'coracao preto'], ['💔', 'coracao partido'], ['💖', 'coracao brilhante'], ['💕', 'dois coracoes'],
+    ['✨', 'brilhos'], ['🔥', 'fogo'], ['⭐', 'estrela'], ['🌟', 'estrela brilhante'],
+    ['💫', 'estrela cadente'], ['🎉', 'confete'], ['🎊', 'bolinha de festa'], ['🥳', 'comemorando'],
+    ['🐶', 'cachorro'], ['🐱', 'gato'], ['🐭', 'rato'], ['🦊', 'raposa'],
+    ['🐻', 'urso'], ['🐼', 'panda'], ['🐨', 'koala'], ['🐯', 'tigrao'],
+    ['🦁', 'leao'], ['🐷', 'porco'], ['🐸', 'sapo'], ['🐵', 'macaco'],
+    ['🐔', 'galinha'], ['🐧', 'pinguim'], ['🐦', 'passaro'], ['🦉', 'coruja'],
+    ['🐝', 'abelha'], ['🦋', 'borboleta'], ['🐢', 'tartaruga'], ['🐙', 'polvo'],
+    ['🦀', 'caranguejo'], ['🐟', 'peixe'], ['🐬', 'golfinho'], ['🐳', 'baleia'],
+    ['🦄', 'unicornio'], ['🐴', 'cavalo'], ['🐘', 'elefante'], ['🦜', 'papagaio'],
+    ['🦩', 'flamingo'], ['🐾', 'patinhas'], ['🌸', 'flor de cerejeira'], ['🌹', 'rosa'],
+    ['🌻', 'girassol'], ['🍀', 'trevo da sorte'], ['🌈', 'arcoiris'], ['☀', 'sol'],
+    ['🌙', 'lua'], ['❄', 'neve'], ['⚡', 'raio'], ['🍕', 'pizza'],
+    ['🍔', 'hamburguer'], ['🍟', 'batata frita'], ['🌭', 'cachorro quente'], ['🌮', 'taco'],
+    ['🥪', 'sanduiche'], ['🍜', 'ramen'], ['🍝', 'macarrao'], ['🍣', 'sushi'],
+    ['🍳', 'ovo frito'], ['🥞', 'panquecas'], ['🍩', 'rosquinha'], ['🍰', 'bolo'],
+    ['🍪', 'biscoito'], ['🍫', 'chocolate'], ['🍬', 'doce'], ['🍦', 'sorvete'],
+    ['🥤', 'refrigerante'], ['☕', 'cafe'], ['🍺', 'cerveja'], ['🍷', 'vinho'],
+    ['🍎', 'maca'], ['🍌', 'banana'], ['🍇', 'uvas'], ['🍓', 'morango'],
+    ['🍉', 'melancia'], ['🍑', 'pessego'], ['🥑', 'abacate'], ['🍅', 'tomate'],
+    ['🥕', 'cenoura'], ['🌽', 'milho'], ['🍄', 'cogumelo'], ['🥔', 'batata'],
+    ['🎮', 'controle de videogame'], ['🎲', 'dado'], ['🎯', 'dardo'], ['🏀', 'basquete'],
+    ['⚽', 'futebol'], ['🎾', 'tenis'], ['🎸', 'guitarra'], ['🎹', 'piano'],
+    ['🎤', 'microfone'], ['🎧', 'fones de ouvido'], ['📱', 'celular'], ['💻', 'notebook'],
+    ['📷', 'camera'], ['💡', 'lampada'], ['🔒', 'cadeado'], ['🔑', 'chave'],
+    ['📝', 'bloco de notas'], ['📌', 'alfinete'], ['🎁', 'presente'], ['🎈', 'balao'],
+    ['🏆', 'trofeu'], ['🥇', 'medalha de ouro'], ['✅', 'check verde'], ['❌', 'xis vermelho'],
+    ['⚠', 'atencao'], ['🔔', 'sino'], ['🔮', 'bola de cristal'], ['🪄', 'varinha magica'],
+    ['🧩', 'quebra cabeca'], ['💎', 'diamante'], ['🚀', 'foguete'], ['✈', 'aviao'],
+    ['🚗', 'carro'], ['🚲', 'bicicleta'], ['🗺', 'mapa'], ['🏠', 'casa'],
+    ['🌍', 'mundo'], ['💩', 'emoji do cocô'], ['🤡', 'palhaco'], ['💀', 'cranio'],
+    ['👻', 'fantasma'], ['🤖', 'robo'],
+  ];
+
+  // Última lista de GIFs mostrada; o clique usa o índice guardado aqui.
+  let pickerGifs = [];
+
+  function openPicker(tab) {
+    if (!S.selectedChannel) return;
+    if (S.picker.open && S.picker.tab === tab) { closePicker(); return; }
+    S.picker.open = true;
+    S.picker.tab = tab;
+    S.picker.query = '';
+    $('picker-search').value = '';
+    ensurePickerData(tab);
+    renderPicker();
+    $('picker-search').focus();
+  }
+
+  function closePicker() {
+    S.picker.open = false;
+    S.picker.query = '';
+    $('picker-search').value = '';
+    renderPicker();
+  }
+
+  // Pede os dados da aba só uma vez (ou de novo se o servidor mudar).
+  function ensurePickerData(tab) {
+    if (tab === 'emoji' && S.selectedGuild && !S.guildEmojis.has(S.selectedGuild)) {
+      send({ type: 'loadGuildEmojis', guildId: S.selectedGuild });
+    }
+    if (tab === 'gif' && !S.gifTrendingAsked) {
+      S.gifTrendingAsked = true;
+      send({ type: 'trendingGifs' });
+    }
+    if (tab === 'sticker') {
+      if (!S.stickerPacksAsked) {
+        S.stickerPacksAsked = true;
+        send({ type: 'loadStickerPacks' });
+      }
+      if (S.selectedGuild && (!S.guildStickers || S.guildStickers.guildId !== S.selectedGuild)) {
+        send({ type: 'loadGuildStickers', guildId: S.selectedGuild });
+      }
+    }
+  }
+
+  function renderPicker() {
+    $('picker').classList.toggle('hidden', !S.picker.open);
+    $('gif-btn').classList.toggle('active', S.picker.open && S.picker.tab === 'gif');
+    $('sticker-btn').classList.toggle('active', S.picker.open && S.picker.tab === 'sticker');
+    $('emoji-btn').classList.toggle('active', S.picker.open && S.picker.tab === 'emoji');
+    if (!S.picker.open) { $('picker-body').innerHTML = ''; return; }
+    $('picker').querySelectorAll('.picker-tab').forEach((tab) => {
+      tab.classList.toggle('active', tab.dataset.pickerTab === S.picker.tab);
+    });
+    const placeholders = { emoji: 'Buscar emoji', gif: 'Buscar GIFs', sticker: 'Buscar figurinha' };
+    $('picker-search').placeholder = placeholders[S.picker.tab] || '';
+    renderPickerBody();
+  }
+
+  function pickerEmpty(text) {
+    return `<div class="picker-empty">${esc(text)}</div>`;
+  }
+
+  function renderPickerBody() {
+    const body = $('picker-body');
+    if (!S.picker.open) { body.innerHTML = ''; return; }
+    const query = S.picker.query.trim().toLowerCase();
+    if (S.picker.tab === 'emoji') body.innerHTML = emojiPickerHtml(query);
+    else if (S.picker.tab === 'gif') body.innerHTML = gifPickerHtml(query);
+    else body.innerHTML = stickerPickerHtml(query);
+  }
+
+  function emojiPickerHtml(query) {
+    const custom = (S.guildEmojis.get(S.selectedGuild) || [])
+      .filter((emoji) => !query || String(emoji.name || '').toLowerCase().includes(query));
+    const unicode = UNICODE_EMOJIS.filter(([, name]) => !query || name.includes(query));
+    if (!custom.length && !unicode.length) return pickerEmpty('Nenhum emoji encontrado');
+    let html = '';
+    if (custom.length) {
+      html += '<div class="picker-section">Do servidor</div><div class="picker-grid">' +
+        custom.map((emoji) => {
+          const name = String(emoji.name || '');
+          const src = emoji.demoSrc ||
+            `https://cdn.discordapp.com/emojis/${emoji.id}.${emoji.animated ? 'gif' : 'png'}?size=48&quality=lossless`;
+          return `<button class="picker-emoji" type="button" data-emoji-name="${esc(name)}" ` +
+            `data-emoji-id="${esc(emoji.id || '')}" data-emoji-animated="${emoji.animated ? 1 : 0}" ` +
+            `title=":${esc(name)}:"><img src="${esc(src)}" alt="" data-fallback=":${esc(name)}:" draggable="false"></button>`;
+        }).join('') + '</div>';
+    }
+    if (unicode.length) {
+      html += '<div class="picker-section">Emoji</div><div class="picker-grid">' +
+        unicode.map(([char, name]) =>
+          `<button class="picker-emoji" type="button" data-emoji-char="${esc(char)}" title="${esc(name)}">${char}</button>`
+        ).join('') + '</div>';
+    }
+    return html;
+  }
+
+  function gifPickerHtml(query) {
+    if (!query) pickerGifs = S.gifTrending;
+    else if (S.gifSearch[query]) pickerGifs = S.gifSearch[query];
+    else pickerGifs = null;
+    if (pickerGifs === null) {
+      return pickerEmpty(S.gifInFlight.has(query) ? 'Buscando…' : 'Nenhum GIF encontrado');
+    }
+    if (!pickerGifs.length) return pickerEmpty(query ? 'Nenhum GIF encontrado' : 'Nenhum GIF por aqui');
+    return '<div class="picker-grid picker-gif-grid">' + pickerGifs.map((gif, index) => {
+      const src = String(gif.src || gif.url || '');
+      const media = /\.(mp4|webm)(\?|$)/i.test(src)
+        ? `<video src="${esc(src)}" autoplay loop muted playsinline></video>`
+        : `<img src="${esc(src)}" alt="" draggable="false">`;
+      return `<button class="picker-gif" type="button" data-gif-index="${index}" title="Enviar GIF">${media}</button>`;
+    }).join('') + '</div>';
+  }
+
+  function stickerPickerHtml(query) {
+    const match = (sticker) => !query || String(sticker.name || '').toLowerCase().includes(query);
+    const fromGuild = (S.guildStickers && S.guildStickers.guildId === S.selectedGuild)
+      ? S.guildStickers.list.filter(match) : [];
+    const fromPacks = (S.stickerPacks || [])
+      .map((pack) => ({ pack, items: (pack.stickers || []).filter(match) }))
+      .filter((entry) => entry.items.length);
+    if (!fromGuild.length && !fromPacks.length) {
+      const loading = S.stickerPacks === null ||
+        (Boolean(S.selectedGuild) && (!S.guildStickers || S.guildStickers.guildId !== S.selectedGuild));
+      return pickerEmpty(loading ? 'Carregando figurinhas…' : 'Nenhuma figurinha encontrada');
+    }
+    let html = '';
+    if (fromGuild.length) html += '<div class="picker-section">Do servidor</div>' + stickerGridHtml(fromGuild);
+    for (const { pack, items } of fromPacks) {
+      html += `<div class="picker-section">${esc(String(pack.name || 'Pacote'))}</div>` + stickerGridHtml(items);
+    }
+    return html;
+  }
+
+  function stickerGridHtml(items) {
+    return '<div class="picker-grid picker-sticker-grid">' + items.map((sticker) => {
+      const id = String(sticker.id || '');
+      const name = String(sticker.name || 'figurinha');
+      const open = `<button class="picker-sticker" type="button" data-sticker-id="${esc(id)}" title="${esc(name)}">`;
+      // Figurinha animada (Lottie): o navegador não desenha; fica só o nome.
+      if (Number(sticker.format_type) === 3) return `${open}<span class="picker-fallback">${esc(name)}</span></button>`;
+      const src = sticker.demoSrc ||
+        `https://cdn.discordapp.com/stickers/${id}.${Number(sticker.format_type) === 4 ? 'gif' : 'png'}?size=160`;
+      return `${open}<img src="${esc(src)}" alt="${esc(name)}" data-fallback="${esc(name)}" draggable="false"></button>`;
+    }).join('') + '</div>';
+  }
+
+  function insertComposerText(text) {
+    const input = $('composer-input');
+    const start = input.selectionStart == null ? input.value.length : input.selectionStart;
+    const end = input.selectionEnd == null ? start : input.selectionEnd;
+    input.value = input.value.slice(0, start) + text + input.value.slice(end);
+    const caret = start + text.length;
+    input.setSelectionRange(caret, caret);
+    autosize();
+    input.focus();
+  }
+
   function autosize() {
     const input = $('composer-input');
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 220) + 'px';
   }
 
-  function openPopout(userId, x, y) {
+  function openPopout(userId, x, y, anchorEl) {
     const isMe = Boolean(S.me && userId === S.me.id);
-    S.profile = { userId, isMe, x, y, user: isMe ? S.me : null };
-    if (!isMe) send({ type: 'fetchProfile', userId });
+    // Quando aberto a partir de um elemento (o card da conta), o retângulo é
+    // guardado para o cartão ficar em cima dele, como no Discord.
+    let anchor = null;
+    if (anchorEl && typeof anchorEl.getBoundingClientRect === 'function') {
+      const r = anchorEl.getBoundingClientRect();
+      anchor = { left: r.left, top: r.top, bottom: r.bottom };
+    }
+    S.profile = { userId, isMe, x, y, anchor, user: isMe ? S.me : null, bioOpen: false };
+    if (!isMe) send({ type: 'fetchProfile', userId, guildId: S.selectedGuild || null });
     renderProfile();
   }
 
@@ -1687,18 +2163,37 @@
 
   function renderVoicePanel() {
     const panel = $('voice-panel');
-    if (!S.voice) {
-      panel.classList.add('hidden');
+    const open = Boolean(S.voice);
+    panel.classList.toggle('hidden', !open);
+    // O card embaixo cresce durante a call: o rail reserva espaço para os ícones.
+    document.body.classList.toggle('in-voice', open);
+    if (!open) {
+      if (S.sb.open) {
+        S.sb.open = false;
+        renderSoundboard();
+      }
       return;
     }
-    panel.classList.remove('hidden');
     const title = $('voice-title');
     title.textContent = S.voice.connected ? 'Voz conectada' : (S.voice.text || 'Conectando…');
     title.classList.toggle('pending', !S.voice.connected);
+    const ping = $('voice-ping');
+    ping.innerHTML = ICON.signal;
+    ping.classList.toggle('pending', !S.voice.connected);
     const channel = S.channels.find((c) => c.id === S.voice.channelId);
     const guild = S.guilds.find((g) => g.id === S.voice.guildId);
     $('voice-sub').textContent = [channel ? channel.name : 'Canal de voz', guild ? guild.name : ''].filter(Boolean).join(' / ');
     $('voice-leave').innerHTML = ICON.phoneOff;
+    // Supressão de ruído ainda sem função: aparece desativada, como no Discord.
+    $('noise-btn').innerHTML = ICON.noise;
+    // Câmera, tela e atividades seguem desativadas; só o megafone é ativo.
+    $('video-btn').innerHTML = ICON.video;
+    $('share-btn').innerHTML = ICON.screen;
+    $('activity-btn').innerHTML = ICON.activity;
+    const board = $('soundboard-btn');
+    board.innerHTML = ICON.megaphone;
+    board.classList.toggle('lit', S.sb.open);
+    board.title = S.sb.open ? 'Fechar efeitos sonoros' : 'Efeitos sonoros';
   }
 
   function renderUserPanel() {
@@ -1710,16 +2205,104 @@
     document.querySelectorAll('.status-option').forEach((option) => {
       option.classList.toggle('active', option.dataset.status === S.presence);
     });
+    // Placa de identificação do próprio bot, no mesmo desenho da lista de membros.
+    const card = $('me-card');
+    const cos = S.cosmetics[me.id] || {};
+    const plate = cos.nameplate;
+    card.classList.toggle('has-plate', Boolean(plate));
+    if (plate) {
+      card.style.setProperty('--plate', hexToRgb(cos.palette || '#5865f2'));
+      card.style.setProperty('--plate-url', `url('${String(plate).replace(/['"\\]/g, '')}')`);
+    } else {
+      card.style.removeProperty('--plate');
+      card.style.removeProperty('--plate-url');
+    }
     const mute = $('mute-btn');
-    mute.innerHTML = ICON.mic;
-    mute.classList.toggle('off', S.muted);
+    mute.innerHTML = S.muted ? ICON.micOff : ICON.mic;
     mute.title = S.muted ? 'Ativar microfone' : 'Desativar microfone';
+    $('mute-split').classList.toggle('off', S.muted);
+    $('mute-chev').innerHTML = ICON.chevron;
     const deafen = $('deafen-btn');
-    deafen.innerHTML = ICON.headphones;
-    deafen.classList.toggle('off', S.deafened);
+    deafen.innerHTML = S.deafened ? ICON.headphonesOff : ICON.headphones;
     deafen.title = S.deafened ? 'Ativar saída de áudio' : 'Silenciar saída de áudio';
+    $('deafen-split').classList.toggle('off', S.deafened);
+    $('deafen-chev').innerHTML = ICON.chevron;
     $('settings-btn').innerHTML = ICON.gear;
-    $('voice-menu-btn').innerHTML = ICON.chevron;
+  }
+
+  // ------------------------------------------------------------------
+  // Painel de efeitos sonoros (sons públicos do Myinstants)
+  // ------------------------------------------------------------------
+  function renderSoundboard() {
+    $('soundboard').classList.toggle('hidden', !S.sb.open);
+    if (!S.sb.open) return;
+    $('sb-search-icon').innerHTML = ICON.search;
+    $('soundboard-close').innerHTML = ICON.close;
+    const cats = Array.isArray(S.sb.cats) ? S.sb.cats : [];
+    $('sb-cats').innerHTML = cats.map((cat) =>
+      `<button class="sb-cat${S.sb.category === cat.slug ? ' active' : ''}" type="button" data-cat="${esc(cat.slug)}">${esc(cat.name)}</button>`
+    ).join('');
+    const box = $('sb-list');
+    if (S.sb.loading) {
+      box.innerHTML = '<div class="sb-empty">Carregando…</div>';
+      return;
+    }
+    const sounds = Array.isArray(S.sb.sounds) ? S.sb.sounds : [];
+    if (!sounds.length) {
+      box.innerHTML = `<div class="sb-empty">${S.sb.source ? 'Nenhum som encontrado.' : 'Escolha uma categoria ou busque um som.'}</div>`;
+      return;
+    }
+    box.innerHTML = sounds.map((sound, index) =>
+      `<button class="sb-row" type="button" data-sound="${index}" title="Tocar no microfone">` +
+      `<span class="sb-play">${ICON.play}</span><span class="sb-name">${esc(sound.name)}</span></button>`
+    ).join('');
+  }
+
+  function showSounds(source, sounds, category) {
+    S.sb.source = source || '';
+    S.sb.sounds = Array.isArray(sounds) ? sounds : [];
+    S.sb.category = category || null;
+    S.sb.loading = false;
+    renderSoundboard();
+  }
+
+  function loadCategory(slug) {
+    const hit = S.sb.cache[slug];
+    if (hit) {
+      showSounds(hit.source, hit.sounds, slug);
+      return;
+    }
+    S.sb.category = slug;
+    S.sb.loading = true;
+    S.sb.sounds = null;
+    S.sb.source = '';
+    send({ type: 'loadSounds', category: slug });
+    renderSoundboard();
+  }
+
+  function searchSounds(query) {
+    const text = String(query || '').trim();
+    if (!text) return;
+    S.sb.category = null;
+    S.sb.loading = true;
+    S.sb.sounds = null;
+    send({ type: 'searchSounds', query: text });
+    renderSoundboard();
+  }
+
+  function toggleSoundboard(force) {
+    const open = typeof force === 'boolean' ? force : !S.sb.open;
+    S.sb.open = open;
+    if (open) {
+      toggleStatusMenu(false);
+      if (!S.sb.asked) {
+        S.sb.asked = true;
+        S.sb.loading = true;
+        send({ type: 'loadSoundboard' });
+      }
+    }
+    renderVoicePanel();
+    renderSoundboard();
   }
 
   function renderChatHeader() {
@@ -2036,9 +2619,17 @@
       const plateStyle = plate
         ? ` style="--plate:${hexToRgb(cos.palette || '#5865f2')};--plate-url:url('${esc(plate)}')"`
         : '';
-      return `<div class="member${offlineClass}${plateClass}" data-user="${esc(member.userId)}"${plateStyle}>` +
+      // Status personalizado: segunda linha discreta, como no Discord.
+      const custom = offlineClass ? '' : customStatusOf(guild.id, member.userId);
+      const statusClass = custom ? ' has-status' : '';
+      const statusTitle = custom ? ` title="${esc(custom)}"` : '';
+      const nameBlock = custom
+        ? `<span class="mtext"><span class="mname"${style}>${esc(member.name)}</span>` +
+          `<span class="mstatus">${esc(custom)}</span></span>`
+        : `<span class="mname"${style}>${esc(member.name)}</span>`;
+      return `<div class="member${offlineClass}${plateClass}${statusClass}" data-user="${esc(member.userId)}"${plateStyle}${statusTitle}>` +
         avatarHtml(member.userId, member.name, member.avatar, status) +
-        `<span class="mname"${style}>${esc(member.name)}</span>${member.bot ? '<span class="bot-tag">APP</span>' : ''}</div>`;
+        nameBlock + (member.bot ? '<span class="bot-tag">APP</span>' : '') + '</div>';
     };
     for (const role of hoisted) {
       const list = groups.get(role.id);
@@ -2064,9 +2655,29 @@
     layer.classList.remove('hidden');
     const user = p.user || (p.isMe ? S.me : null);
     const member = p.isMe ? null : memberOf(p.userId);
+    const details = S.profileDetails[p.userId] || {};
     const name = user ? displayName(user) : (member ? member.name : userName(p.userId));
     const username = user && user.username ? user.username : '';
     const status = p.isMe ? (S.online ? 'online' : 'offline') : statusOf(p.userId);
+    const bio = String(details.bio || (member && member.bio) || '').trim();
+    const pronouns = String(details.pronouns || '').trim();
+    // Junta o que veio do endpoint (quando liberado) com o que o app aprendeu
+    // ao carregar as listas de membros. O servidor atual vence na ordenação.
+    const mutual = (() => {
+      const seen = new Set();
+      const merged = [];
+      for (const item of [...(Array.isArray(details.mutualGuilds) ? details.mutualGuilds : []), ...mutualGuildsOf(p.userId)]) {
+        if (!item || !item.id || seen.has(item.id)) continue;
+        seen.add(item.id);
+        merged.push(item);
+      }
+      merged.sort((a, b) => {
+        if (a.id === S.selectedGuild) return -1;
+        if (b.id === S.selectedGuild) return 1;
+        return 0;
+      });
+      return merged;
+    })();
     const banner = user && user.banner
       ? `background-image:url(https://cdn.discordapp.com/banners/${user.id}/${user.banner}.png?size=600);background-color:${colorFor(p.userId)}`
       : `background-color:${roleColor(member) || colorFor(p.userId)}`;
@@ -2074,12 +2685,32 @@
     const avatar = `<div class="pop-avatar"><div class="avatar" style="--c:${colorFor(p.userId)};width:100%;height:100%">` +
       `<span class="initials">${esc(initialsOf(name))}</span>` +
       `<img src="${esc(avatarUrl(p.userId, hash))}" alt="" draggable="false" onerror="this.remove()"></div>` +
-      `${decoHtml(p.userId)}<i class="status-dot ${esc(status)}"></i></div>`;
+      `${decoHtml(p.userId)}${frameHtml(p.userId)}<i class="status-dot ${esc(status)}"></i></div>`;
     const cos = S.cosmetics[p.userId] || {};
     const plate = cos.nameplate
       ? `<div class="nameplate" style="--plate:${hexToRgb(cos.palette || '#5865f2')};--plate-url:url('${esc(cos.nameplate)}')"><span>${esc(cos.plateLabel || '')}</span></div>`
       : '';
     const statusLabel = STATUS_TEXT[status] || 'Offline';
+    const custom = p.isMe ? '' : customStatusOf(S.selectedGuild, p.userId);
+    const customBlock = custom
+      ? `<div class="pop-custom-status">${esc(custom).replace(/\n/g, '<br>')}</div>`
+      : '';
+    // Bio: mesmo sem o perfil completo (bloqueado para bots), usamos a bio do
+    // servidor quando o objeto do membro a traz.
+    const longBio = bio.length > 150 || bio.split('\n').length > 3;
+    const bioBlock = bio
+      ? `<div class="pop-bio${longBio && !p.bioOpen ? ' clamped' : ''}">` +
+        `<div class="pop-bio-text">${esc(bio).replace(/\n/g, '<br>')}</div>` +
+        (longBio
+          ? `<button class="pop-bio-more" type="button" data-action="bio-toggle">${p.bioOpen ? 'Ver menos' : 'Ver biografia completa'}</button>`
+          : '') +
+        `</div>`
+      : '';
+    const mutualBlock = mutual.length
+      ? `<div class="pop-section pop-mutual"><div class="pop-label">` +
+        `${mutual.length === 1 ? '1 servidor em comum' : `${mutual.length} servidores em comum`}</div>` +
+        `<div class="pop-mutual-row">${mutual.slice(0, 12).map(mutualGuildHtml).join('')}</div></div>`
+      : '';
     let actions;
     if (p.isMe) {
       actions = `<div class="pop-section"><div class="pop-label">Perfil do bot</div>` +
@@ -2094,18 +2725,29 @@
         `<div class="pop-note">O bot só consegue enviar DMs a membros de servidores em comum.</div>`;
     }
     const pop = $('popout');
-    pop.innerHTML = `<div class="pop-banner" style="${banner}"></div>` +
+    pop.innerHTML = effectHtml(p.userId) +
+      `<div class="pop-banner" style="${banner}"></div>` +
       `<div class="pop-avatar-row">${avatar}</div>${plate}` +
       `<div class="pop-body">` +
       `<div class="pop-name">${esc(name)}</div>` +
       (username ? `<div class="pop-user">${esc(username)}</div>` : '') +
+      (pronouns ? `<div class="pop-pronouns">${esc(pronouns)}</div>` : '') +
       `<div class="pop-status"><span class="dot ${esc(status)}"></span>${esc(statusLabel)}</div>` +
+      customBlock + bioBlock + mutualBlock +
       `<div class="pop-divider"></div>${actions}</div>`;
-    // Posiciona ao lado do clique, sem sair da janela.
+    // Posiciona ao lado do clique, sem sair da janela. Vindo do card da conta,
+    // abre por cima dele e alinhado à esquerda, como no Discord.
     const width = 340;
     const height = pop.offsetHeight;
-    const left = Math.max(8, Math.min(p.x - width - 12 < 8 ? p.x + 12 : p.x - width - 12, window.innerWidth - width - 8));
-    const top = Math.max(8, Math.min(p.y - 40, window.innerHeight - height - 8));
+    let left;
+    let top;
+    if (p.anchor) {
+      left = Math.max(8, Math.min(p.anchor.left, window.innerWidth - width - 8));
+      top = Math.max(8, p.anchor.top - height - 8);
+    } else {
+      left = Math.max(8, Math.min(p.x - width - 12 < 8 ? p.x + 12 : p.x - width - 12, window.innerWidth - width - 8));
+      top = Math.max(8, Math.min(p.y - 40, window.innerHeight - height - 8));
+    }
     pop.style.left = left + 'px';
     pop.style.top = top + 'px';
   }
@@ -2287,9 +2929,17 @@
         toggleStatusMenu();
         return;
       }
-      if (S.me) openPopout(S.me.id, window.innerWidth - 300, window.innerHeight - 120);
+      if (S.me) {
+        toggleStatusMenu(false);
+        // Âncora no próprio card: o cartão de perfil abre por cima dele.
+        openPopout(S.me.id, 0, 0, $('me-card'));
+      }
     });
     $('mute-btn').addEventListener('click', toggleMute);
+    // Os chevrons do microfone e da saída abrem as configurações de voz,
+    // que já listam os dispositivos de entrada e saída.
+    $('mute-chev').addEventListener('click', openSettings);
+    $('deafen-chev').addEventListener('click', openSettings);
     document.querySelectorAll('.status-option').forEach((option) => {
       option.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -2299,10 +2949,38 @@
     });
     document.addEventListener('click', (event) => {
       if (!event.target.closest('#status-menu') && !event.target.closest('#me-avatar')) toggleStatusMenu(false);
+      // O caminho do evento (e não o alvo atual): clicar numa categoria reescreve
+      // o HTML do painel e desanexa o botão, o que faria o clique parecer externo.
+      const path = typeof event.composedPath === 'function' ? event.composedPath() : [];
+      const inside = path.some((el) => el && (el.id === 'soundboard' || el.id === 'soundboard-btn'));
+      if (S.sb.open && !inside) toggleSoundboard(false);
     });
     $('deafen-btn').addEventListener('click', toggleDeafen);
     $('settings-btn').addEventListener('click', openSettings);
-    $('voice-menu-btn').addEventListener('click', openSettings);
+    $('soundboard-btn').addEventListener('click', () => toggleSoundboard());
+    $('soundboard-close').addEventListener('click', () => toggleSoundboard(false));
+    $('sb-credit').addEventListener('click', () => openLink('https://www.myinstants.com'));
+    $('sb-cats').addEventListener('click', (event) => {
+      const chip = event.target.closest('[data-cat]');
+      if (chip) loadCategory(chip.dataset.cat);
+    });
+    $('sb-list').addEventListener('click', (event) => {
+      const row = event.target.closest('[data-sound]');
+      if (!row) return;
+      const sound = (S.sb.sounds || [])[Number(row.dataset.sound)];
+      if (!sound) return;
+      // O som sai pelo microfone: sem call conectada não há para onde enviá-lo.
+      if (!S.voice || !S.voice.connected) {
+        toast('Entre em um canal de voz para tocar o efeito sonoro.', true);
+        return;
+      }
+      send({ type: 'playSound', url: sound.url, name: sound.name });
+    });
+    $('sb-input').addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      searchSounds(event.target.value);
+    });
     $('image-close').addEventListener('click', closeImageEditor);
     $('image-cancel').addEventListener('click', closeImageEditor);
     $('image-save').addEventListener('click', saveImageEditor);
@@ -2403,6 +3081,86 @@
       send({ type: 'uploadFile', channelId: S.selectedChannel, caption: $('composer-input').value.trim() });
     });
 
+    // Seletor de emoji, GIF e figurinha.
+    $('emoji-btn').addEventListener('click', () => openPicker('emoji'));
+    $('gif-btn').addEventListener('click', () => openPicker('gif'));
+    $('sticker-btn').addEventListener('click', () => openPicker('sticker'));
+    $('picker-close').addEventListener('click', closePicker);
+    $('picker').querySelector('.picker-tabs').addEventListener('click', (event) => {
+      const tab = event.target.closest('[data-picker-tab]');
+      if (!tab) return;
+      S.picker.tab = tab.dataset.pickerTab;
+      S.picker.query = '';
+      $('picker-search').value = '';
+      ensurePickerData(S.picker.tab);
+      renderPicker();
+      $('picker-search').focus();
+    });
+    let pickerSearchTimer = null;
+    $('picker-search').addEventListener('input', (event) => {
+      S.picker.query = event.target.value;
+      clearTimeout(pickerSearchTimer);
+      if (S.picker.tab !== 'gif') { renderPickerBody(); return; }
+      const query = S.picker.query.trim();
+      // Marca como "em andamento" já na digitação para mostrar "Buscando…".
+      if (query) S.gifInFlight.add(query);
+      renderPickerBody();
+      if (!query) return;
+      pickerSearchTimer = setTimeout(() => {
+        const settled = S.picker.query.trim();
+        if (!settled || S.picker.tab !== 'gif') return;
+        if (S.gifSearch[settled]) {
+          S.gifInFlight.delete(settled);
+          renderPickerBody();
+          return;
+        }
+        send({ type: 'searchGifs', query: settled });
+        renderPickerBody();
+      }, 350);
+    });
+    $('picker-body').addEventListener('click', (event) => {
+      const char = event.target.closest('[data-emoji-char]');
+      if (char) { insertComposerText(char.dataset.emojiChar); return; }
+      const custom = event.target.closest('[data-emoji-name]');
+      if (custom) {
+        const name = custom.dataset.emojiName;
+        const id = custom.dataset.emojiId;
+        const animated = custom.dataset.emojiAnimated === '1';
+        insertComposerText(id ? `<${animated ? 'a' : ''}:${name}:${id}>` : `:${name}:`);
+        return;
+      }
+      const gif = event.target.closest('[data-gif-index]');
+      if (gif) {
+        const item = pickerGifs[Number(gif.dataset.gifIndex)];
+        if (!item || !S.selectedChannel) return;
+        send({ type: 'sendGif', channelId: S.selectedChannel, gifUrl: String(item.url || item.src || '') });
+        closePicker();
+        return;
+      }
+      const sticker = event.target.closest('[data-sticker-id]');
+      if (sticker) {
+        if (!S.selectedChannel) return;
+        send({ type: 'sendSticker', channelId: S.selectedChannel, stickerId: sticker.dataset.stickerId });
+        closePicker();
+      }
+    });
+    $('picker-body').addEventListener('error', (event) => {
+      const img = event.target;
+      if (img.tagName !== 'IMG' || !img.dataset.fallback) return;
+      const span = document.createElement('span');
+      span.className = 'picker-fallback';
+      span.textContent = img.dataset.fallback;
+      img.replaceWith(span);
+    }, true);
+    document.addEventListener('pointerdown', (event) => {
+      if (!S.picker.open) return;
+      if (event.target.closest('#picker') || event.target.closest('.composer-actions')) return;
+      closePicker();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && S.picker.open) closePicker();
+    });
+
     $('members').addEventListener('click', (event) => {
       const row = event.target.closest('[data-user]');
       if (row) openPopout(row.dataset.user, event.clientX, event.clientY);
@@ -2430,6 +3188,13 @@
       const action = event.target.closest('[data-action]');
       if (!action) return;
       const kind = action.dataset.action;
+      if (kind === 'bio-toggle') {
+        if (S.profile) {
+          S.profile.bioOpen = !S.profile.bioOpen;
+          renderProfile();
+        }
+        return;
+      }
       if (kind === 'avatar') send({ type: 'updateAvatar' });
       if (kind === 'banner') send({ type: 'updateBanner' });
       if (kind === 'save-name') send({ type: 'updateName', name: $('bot-name').value });
@@ -2573,6 +3338,52 @@
       ['100000000000000001', '700000000000000007'],
       ['100000000000000003', '700000000000000007'],
     ];
+    const svgBox = (label, c1, c2, w, h) => 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>` +
+      `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>` +
+      `<stop offset='0' stop-color='${c1}'/><stop offset='1' stop-color='${c2}'/></linearGradient></defs>` +
+      `<rect width='${w}' height='${h}' fill='url(#g)'/>` +
+      `<text x='${w / 2}' y='${h / 2}' text-anchor='middle' font-family='Arial' font-size='22' fill='#fff'>${label}</text></svg>`);
+    const DEMO_GIFS = [
+      { url: 'https://tenor.com/view/gato-dancando-1', src: svgBox('Gato dancando', '#ff9a5a', '#3b2f6b', 320, 200), width: 320, height: 200 },
+      { url: 'https://tenor.com/view/festa-confete-2', src: svgBox('Festa!', '#5865f2', '#eb459e', 320, 180), width: 320, height: 180 },
+      { url: 'https://tenor.com/view/oi-telefonema-3', src: svgBox('Oi!', '#23a559', '#06d6a0', 280, 200), width: 280, height: 200 },
+      { url: 'https://tenor.com/view/perfeito-estrela-4', src: svgBox('Perfeito', '#f0b232', '#f23f43', 320, 210), width: 320, height: 210 },
+      { url: 'https://tenor.com/view/boa-noite-lua-5', src: svgBox('Boa noite', '#404249', '#111214', 300, 190), width: 300, height: 190 },
+    ];
+    const DEMO_EMOJIS = [
+      { id: '900000000000000001', name: 'botcord', animated: false, demoSrc: svgBox('B', '#5865f2', '#4752c4', 96, 96) },
+      { id: '900000000000000002', name: 'risada', animated: true, demoSrc: svgBox('XD', '#f0b232', '#f23f43', 96, 96) },
+      { id: '900000000000000003', name: 'afogo', animated: false, demoSrc: svgBox('?', '#06d6a0', '#118ab2', 96, 96) },
+    ];
+    const DEMO_GUILD_STICKERS = [
+      { id: '880000000000000021', name: 'Servidor', format_type: 1, demoSrc: svgBox('Servidor', '#5865f2', '#3b2f6b', 160, 160) },
+      { id: '880000000000000022', name: 'Olha so', format_type: 1, demoSrc: svgBox('Olha', '#23a559', '#06d6a0', 160, 160) },
+    ];
+    const DEMO_STICKER_PACKS = [
+      { id: '700000000000000001', name: 'Pacote de teste', stickers: [
+        { id: '880000000000000031', name: 'Joinha', format_type: 1, demoSrc: svgBox('+1', '#23a559', '#232428', 160, 160) },
+        { id: '880000000000000032', name: 'Boa noite', format_type: 1, demoSrc: svgBox('Zzz', '#404249', '#111214', 160, 160) },
+        { id: '880000000000000033', name: 'Vamos la', format_type: 4, demoSrc: svgBox('Go!', '#eb459e', '#5865f2', 160, 160) },
+      ] },
+    ];
+
+    const DEMO_CATEGORIES = [
+      { name: 'Games', slug: 'games' },
+      { name: 'Memes', slug: 'memes' },
+      { name: 'Reactions', slug: 'reactions' },
+      { name: 'Sound Effects', slug: 'sound%20effects' },
+      { name: 'Anime & Manga', slug: 'anime%20&%20manga' },
+      { name: 'Viral', slug: 'viral' },
+    ];
+    const DEMO_SOUNDS = [
+      { name: 'Risada maluca', url: 'https://www.myinstants.com/media/sounds/risada.mp3' },
+      { name: 'Bom dia hadouken', url: 'https://www.myinstants.com/media/sounds/bom-dia-hadouken.mp3' },
+      { name: 'Foguete 12x1', url: 'https://www.myinstants.com/media/sounds/foguete.mp3' },
+      { name: 'Vine boom', url: 'https://www.myinstants.com/media/sounds/vine-boom.mp3' },
+      { name: 'Vai com Deus', url: 'https://www.myinstants.com/media/sounds/vai-com-deus.mp3' },
+      { name: 'Meteoro na sua casa', url: 'https://www.myinstants.com/media/sounds/meteoro.mp3' },
+    ];
 
     function emit(event, delay) {
       setTimeout(() => onBackend(event), delay || 20);
@@ -2590,11 +3401,22 @@
           break;
         case 'connect':
           emit({ kind: 'connected', data: ME });
+          // A placa do próprio bot, para conferir o visual do cartão no painel.
+          emit({ kind: 'cosmeticsLoaded', data: {
+            userId: ME.id,
+            avatarDecorationData: null,
+            collectibles: { nameplate: { asset: 'nameplates/x/', label: 'Placa do Bot', palette: 'bubble_gum' } },
+            profileEffect: null,
+            profileEffectProduct: null,
+            profileFrameProduct: null,
+          }}, 30);
           emit({ kind: 'gatewayPhase', data: 'connecting' }, 40);
           emit({ kind: 'guildUpsert', data: GUILD }, 80);
           emit({ kind: 'guildUpsert', data: GUILD2 }, 90);
           emit({ kind: 'gatewayPhase', data: { online: { messageContent: !new URLSearchParams(window.location.search).get('nocontent') } } }, 120);
           emit({ kind: 'dmsLoaded', data: DMS }, 140);
+          emit({ kind: 'customStatusChanged', data: { guildId: GUILD.id, userId: '100000000000000001', text: 'ouvindo o silêncio e planejando a próxima call' } }, 150);
+          emit({ kind: 'customStatusChanged', data: { guildId: GUILD.id, userId: '100000000000000003', text: '🍕 pizza em breve' } }, 160);
           if (new URLSearchParams(window.location.search).get('voice')) {
             emit({ kind: 'voiceStatus', data: { channelId: '700000000000000007', connected: true, text: 'Voz conectada' } }, 200);
             DEMO_VOICE.forEach(([userId, channelId], i) => emit({ kind: 'voiceStateChanged', data: { userId, channelId, name: names(userId) } }, 210 + i * 5));
@@ -2607,6 +3429,36 @@
           emit({ kind: 'rolesLoaded', data: { guildId: message.guildId, roles: ROLES } });
           emit({ kind: 'membersChunk', data: membersPayload(message.guildId) }, 40);
           break;
+        case 'fetchCosmetics': {
+          const svgUri = (svg) => 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+          const ring = svgUri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#ffd166'/><stop offset='1' stop-color='#ef476f'/></linearGradient></defs><circle cx='50' cy='50' r='46' fill='none' stroke='url(%23g)' stroke-width='6'/><circle cx='16' cy='16' r='5' fill='#ffd166'/><circle cx='84' cy='16' r='5' fill='#ef476f'/><circle cx='16' cy='84' r='5' fill='#06d6a0'/><circle cx='84' cy='84' r='5' fill='#118ab2'/></svg>");
+          const sparkle = svgUri("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 600'><circle cx='90' cy='90' r='46' fill='#ffd166' opacity='.22'/><circle cx='250' cy='140' r='34' fill='#ef476f' opacity='.2'/><circle cx='70' cy='330' r='26' fill='#06d6a0' opacity='.2'/><circle cx='270' cy='420' r='40' fill='#118ab2' opacity='.18'/><path d='M170 40l6 18 18 6-18 6-6 18-6-18-18-6 18-6z' fill='#ffd166' opacity='.8'/><path d='M290 250l5 14 14 5-14 5-5 14-5-14-14-5 14-5z' fill='#ef476f' opacity='.7'/></svg>");
+          for (const id of message.userIds || []) {
+            if (id === '100000000000000001') {
+              emit({ kind: 'cosmeticsLoaded', data: {
+                userId: id,
+                avatarDecorationData: null,
+                collectibles: {
+                  nameplate: { asset: 'nameplates/x/', label: 'Placa da Ana', palette: 'bubble_gum' },
+                  avatar_frame: { sku_id: 'demo', layers: [{ id: 'demo', order: 'front', src: ring }] },
+                },
+                profileEffect: { id: 'demo' },
+                profileEffectProduct: { items: [{ type: 1, staticFrameSrc: sparkle, effects: [{ src: sparkle, position: 'center', zIndex: 1 }] }] },
+                profileFrameProduct: { items: [{ type: 3, layers: [{ id: 'demo', order: 'front', src: ring }] }] },
+              }});
+            } else if (id === '100000000000000002') {
+              emit({ kind: 'cosmeticsLoaded', data: {
+                userId: id,
+                avatarDecorationData: null,
+                collectibles: { nameplate: { asset: 'nameplates/x/', label: 'Placa do Bruno', palette: 'sky' } },
+                profileEffect: null,
+                profileEffectProduct: null,
+                profileFrameProduct: null,
+              }});
+            }
+          }
+          break;
+        }
         case 'loadMessages': {
           const list = message.channelId.startsWith('4') ? DM_MESSAGES : MESSAGES;
           if (message.before) emit({ kind: 'olderMessagesLoaded', data: [] });
@@ -2619,6 +3471,13 @@
         case 'fetchProfile': {
           const member = MEMBERS.find((m) => m[0] === message.userId);
           emit({ kind: 'profileLoaded', data: { user: { id: message.userId, username: member ? member[1].toLowerCase().replace(/\s/g, '') : 'usuario', globalName: member ? member[1] : null, avatar: null, banner: null, bot: false } } });
+          if (message.userId === '100000000000000001') {
+            emit({ kind: 'profileDetailsLoaded', data: { userId: message.userId, details: {
+              bio: 'Somos poeira de estrelas com a habilidade repentina de questionar o próprio universo.\n\nA vida não é um quebra-cabeça para ser resolvido, mas um mistério para ser vivido.',
+              pronouns: 'ela/dela',
+              mutualGuilds: [{ id: GUILD.id }, { id: GUILD2.id }],
+            } } });
+          }
           break;
         }
         case 'loadAccess': {
@@ -2662,6 +3521,50 @@
           emit({ kind: 'messageSent', data: sent });
           break;
         }
+        case 'loadGuildEmojis':
+          emit({ kind: 'guildEmojisLoaded', data: { guildId: message.guildId, emojis: DEMO_EMOJIS } });
+          break;
+        case 'trendingGifs':
+          emit({ kind: 'gifsLoaded', data: { query: null, gifs: DEMO_GIFS } });
+          break;
+        case 'searchGifs': {
+          const gifQuery = String(message.query || '').toLowerCase();
+          const hits = DEMO_GIFS.filter((gif) => gif.url.includes(gifQuery));
+          emit({ kind: 'gifsLoaded', data: { query: message.query, gifs: hits } });
+          break;
+        }
+        case 'loadStickerPacks':
+          emit({ kind: 'stickerPacksLoaded', data: DEMO_STICKER_PACKS });
+          break;
+        case 'loadGuildStickers':
+          emit({ kind: 'guildStickersLoaded', data: { guildId: message.guildId, stickers: DEMO_GUILD_STICKERS } });
+          break;
+        case 'sendGif': {
+          const gif = DEMO_GIFS.find((item) => item.url === message.gifUrl) || DEMO_GIFS[0];
+          emit({ kind: 'messageSent', data: { id: String(Date.now()), channelId: message.channelId, guildId: GUILD.id, content: message.gifUrl, timestamp: new Date().toISOString(), author: { id: ME.id, username: ME.username, globalName: ME.globalName, avatar: null, bot: true }, attachments: [], embeds: [{ type: 'image', url: gif.url, image: { url: gif.src } }] } });
+          break;
+        }
+        case 'sendSticker': {
+          const allStickers = [...DEMO_GUILD_STICKERS, ...DEMO_STICKER_PACKS.flatMap((pack) => pack.stickers)];
+          const sticker = allStickers.find((item) => item.id === message.stickerId) || allStickers[0];
+          emit({ kind: 'messageSent', data: { id: String(Date.now()), channelId: message.channelId, guildId: GUILD.id, content: '', timestamp: new Date().toISOString(), author: { id: ME.id, username: ME.username, globalName: ME.globalName, avatar: null, bot: true }, attachments: [], embeds: [], stickerItems: [{ id: sticker.id, name: sticker.name, format_type: sticker.format_type }] } });
+          break;
+        }
+        case 'loadSoundboard':
+          emit({ kind: 'soundboardCategories', data: DEMO_CATEGORIES });
+          break;
+        case 'loadSounds':
+          emit({ kind: 'soundsLoaded', data: { source: message.category, sounds: DEMO_SOUNDS } });
+          break;
+        case 'searchSounds': {
+          const term = String(message.query || '').toLowerCase();
+          const found = DEMO_SOUNDS.filter((sound) => sound.name.toLowerCase().includes(term));
+          emit({ kind: 'soundsLoaded', data: { source: `Busca: ${message.query}`, sounds: found } });
+          break;
+        }
+        case 'playSound':
+          emit({ kind: 'soundQueued', data: { name: message.name, seconds: 1.4 } });
+          break;
         default:
           break;
       }

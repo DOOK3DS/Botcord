@@ -6,7 +6,7 @@ use serde::de::DeserializeOwned;
 use serde_json::{json, Value};
 use std::{io::Cursor, path::Path};
 
-use crate::models::{Channel, DiscordMessage, DiscordUser, DmChannel, Role};
+use crate::models::{Channel, DiscordMessage, DiscordUser, DmChannel, GifResult, GuildEmoji, Role, StickerItem, StickerPack};
 
 const API_BASE: &str = "https://discord.com/api/v10";
 const GATEWAY_VERSION: &str = "10";
@@ -145,26 +145,65 @@ impl DiscordApi {
     }
 
     pub async fn send_message(&self, channel_id: &str, content: &str) -> Result<DiscordMessage> {
+        self.send_message_with_extras(channel_id, content, &[]).await
+    }
+
+    /// Envia mensagem com figurinhas opcionais (sticker_ids do Discord, mǭx. 3).
+    pub async fn send_message_with_extras(
+        &self,
+        channel_id: &str,
+        content: &str,
+        sticker_ids: &[String],
+    ) -> Result<DiscordMessage> {
+        let mut body = json!({
+            "allowed_mentions": { "parse": [] }
+        });
+        if !content.is_empty() {
+            body["content"] = json!(content);
+        }
+        if !sticker_ids.is_empty() {
+            body["sticker_ids"] = json!(sticker_ids);
+        }
         let response = self
             .auth(
                 self.client
                     .post(format!("{API_BASE}/channels/{channel_id}/messages")),
             )
-            .json(&json!({
-                "content": content,
-                "allowed_mentions": { "parse": [] }
-            }))
+            .json(&body)
             .send()
             .await
-            .context("não foi possível enviar a mensagem")?;
+            .context("nǜo foi poss��vel enviar a mensagem")?;
 
         self.parse_response(response).await
+    }
+
+    /// Emojis personalizados do servidor.
+    pub async fn guild_emojis(&self, guild_id: &str) -> Result<Vec<GuildEmoji>> {
+        self.get(&format!("/guilds/{guild_id}/emojis")).await
     }
 
     /// Perfil completo de um usuário pelo id (`GET /users/{id}`): traz o nome
     /// global, o avatar e o banner mesmo sem o intent de membros.
     pub async fn user_profile(&self, user_id: &str) -> Result<DiscordUser> {
         self.get(&format!("/users/{user_id}")).await
+    }
+
+    /// Perfil de usuário como o cliente Discord usa (`/users/{id}/profile`).
+    /// Pode conter `profile_effect` e cosméticos completos. Para bots, pode
+    /// retornar 403/20001; o chamador deve tratar como opcional.
+    pub async fn user_profile_full(&self, user_id: &str, guild_id: Option<&str>) -> Result<Value> {
+        let path = if let Some(gid) = guild_id.filter(|g| !g.is_empty()) {
+            format!("/users/{user_id}/profile?with_mutual_guilds=true&with_mutual_friends_count=false&guild_id={gid}")
+        } else {
+            format!("/users/{user_id}/profile?with_mutual_guilds=true&with_mutual_friends_count=false")
+        };
+        self.get(&path).await
+    }
+
+    /// Produto colecionável (`/collectibles-products/{sku}`). Usado para obter
+    /// camadas/asset de efeito de perfil quando só temos o sku_id. Opcional.
+    pub async fn collectible_product(&self, sku_id: &str) -> Result<Value> {
+        self.get(&format!("/collectibles-products/{sku_id}")).await
     }
 
     /// Membro de um servidor (`GET /guilds/{guild}/members/{user}`). É aqui que
@@ -318,6 +357,96 @@ async fn image_as_png_data_uri(path: &Path) -> Result<String> {
     Ok(format!("data:image/png;base64,{}", STANDARD.encode(cursor.into_inner())))
 }
 
+impl DiscordApi {
+    pub async fn sticker_packs(&self) -> Result<Vec<StickerPack>> {
+        #[derive(serde::Deserialize)]
+        struct Packs { #[serde(default)] sticker_packs: Vec<StickerPack> }
+        let packs: Packs = self.get("/sticker-packs").await?;
+        Ok(packs.sticker_packs)
+    }
+
+    pub async fn guild_stickers(&self, guild_id: &str) -> Result<Vec<StickerItem>> {
+        self.get(&format!("/guilds/{guild_id}/stickers")).await
+    }
+
+    pub async fn search_gifs(&self, query: &str, limit: u32) -> Result<Vec<GifResult>> {
+        let q = percent_encode_query(query);
+        let lim = limit.clamp(1, 50);
+        let mut all = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for provider in ["tenor", "klipy"] {
+            let path = format!("/gifs/search?q={q}&media_format=mp4&provider={provider}&locale=pt-BR&limit={lim}");
+            let raw: Vec<serde_json::Value> = match self.get(&path).await {
+                Ok(v) => v,
+                Err(_) => continue,
+            };
+            for item in raw {
+                let url = item.get("url").and_then(|v| v.as_str()).unwrap_or_default().to_string();
+                if url.is_empty() || !seen.insert(url.clone()) { continue; }
+                // O cliente oficial devolve `url` (página) e a mídia em `gif_src`
+                // (ou `src`/`preview` conforme o formato pedido). A mídia vai em `src`.
+                let src = ["gif_src", "src", "preview"]
+                    .iter()
+                    .find_map(|key| item.get(*key).and_then(|v| v.as_str()))
+                    .unwrap_or(url.as_str())
+                    .to_string();
+                all.push(GifResult {
+                    url,
+                    src,
+                    width: item.get("width").and_then(|v| v.as_u64()).unwrap_or(0),
+                    height: item.get("height").and_then(|v| v.as_u64()).unwrap_or(0),
+                });
+                if all.len() >= lim as usize { break; }
+            }
+            if all.len() >= lim as usize { break; }
+        }
+        Ok(all)
+    }
+
+    pub async fn trending_gifs(&self, limit: u32) -> Result<Vec<GifResult>> {
+        let lim = limit.clamp(1, 50);
+        let mut all = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        for provider in ["tenor", "klipy"] {
+            let path = format!("/gifs/trending?media_format=mp4&provider={provider}&locale=pt-BR&limit={lim}");
+            let raw: Vec<serde_json::Value> = match self.get(&path).await {
+                Ok(v) => v,
+                Err(_) => continue,
+            };
+            for item in raw {
+                let url = item.get("url").and_then(|v| v.as_str()).unwrap_or_default().to_string();
+                if url.is_empty() || !seen.insert(url.clone()) { continue; }
+                // O cliente oficial devolve `url` (página) e a mídia em `gif_src`
+                // (ou `src`/`preview` conforme o formato pedido). A mídia vai em `src`.
+                let src = ["gif_src", "src", "preview"]
+                    .iter()
+                    .find_map(|key| item.get(*key).and_then(|v| v.as_str()))
+                    .unwrap_or(url.as_str())
+                    .to_string();
+                all.push(GifResult {
+                    url,
+                    src,
+                    width: item.get("width").and_then(|v| v.as_u64()).unwrap_or(0),
+                    height: item.get("height").and_then(|v| v.as_u64()).unwrap_or(0),
+                });
+                if all.len() >= lim as usize { break; }
+            }
+            if all.len() >= lim as usize { break; }
+        }
+        Ok(all)
+    }
+
+    pub async fn send_sticker(&self, channel_id: &str, sticker_id: &str) -> Result<DiscordMessage> {
+        self.send_message_with_extras(channel_id, "", &[sticker_id.to_string()]).await
+    }
+
+    pub async fn send_gif(&self, channel_id: &str, gif_url: &str) -> Result<DiscordMessage> {
+        self.send_message(channel_id, gif_url).await
+    }
+
+}
+
+
 #[cfg(test)]
 mod tests {
     use super::normalize_gateway_url;
@@ -358,4 +487,16 @@ mod tests {
     fn rejects_non_websocket_scheme() {
         assert!(normalize_gateway_url("https://gateway.discord.gg").is_err());
     }
+}
+
+fn percent_encode_query(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for b in input.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => out.push(b as char),
+            b' ' => out.push_str("%20"),
+            _ => out.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    out
 }

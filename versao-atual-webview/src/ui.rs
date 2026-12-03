@@ -43,13 +43,28 @@ enum WebMessage {
     LoadRoles { guild_id: String },
     LoadMessages { channel_id: String, before: Option<String> },
     SendMessage { channel_id: String, content: String },
+    LoadStickerPacks,
+    LoadGuildStickers { guild_id: String },
+    LoadGuildEmojis { guild_id: String },
+    SearchGifs { query: String },
+    TrendingGifs,
+    SendSticker { channel_id: String, sticker_id: String },
+    SendGif { channel_id: String, gif_url: String },
+    /// Painel do soundboard: lista as categorias do Myinstants.
+    LoadSoundboard,
+    /// Sons de uma categoria do Myinstants.
+    LoadSounds { category: String },
+    /// Busca de sons no Myinstants.
+    SearchSounds { query: String },
+    /// Toca um som injetando-o no microfone da call.
+    PlaySound { url: String, name: String },
     UploadFile { channel_id: String, caption: String },
     UpdateAvatar,
     UpdateBanner,
     /// Envia o recorte feito na tela (PNG em data URI) para o upload da foto ou do banner.
     SaveProfileImage { kind: String, data_uri: String },
     UpdateName { name: String },
-    FetchProfile { user_id: String },
+    FetchProfile { user_id: String, guild_id: Option<String> },
     FetchCosmetics { guild_id: Option<String>, user_ids: Vec<String> },
     LoadAccess { guild_id: String },
     Admin { guild_id: String, action: AdminAction },
@@ -173,6 +188,27 @@ impl Shell {
                     self.send(UiCommand::SendMessage { token, channel_id, content });
                 });
             }
+            WebMessage::LoadStickerPacks => self.with_token(|token| {
+                self.send(UiCommand::LoadStickerPacks { token });
+            }),
+            WebMessage::LoadGuildStickers { guild_id } => self.with_token(|token| {
+                self.send(UiCommand::LoadGuildStickers { token, guild_id });
+            }),
+            WebMessage::LoadGuildEmojis { guild_id } => self.with_token(|token| {
+                self.send(UiCommand::LoadGuildEmojis { token, guild_id });
+            }),
+            WebMessage::SearchGifs { query } => self.with_token(|token| {
+                self.send(UiCommand::SearchGifs { token, query });
+            }),
+            WebMessage::TrendingGifs => self.with_token(|token| {
+                self.send(UiCommand::TrendingGifs { token });
+            }),
+            WebMessage::SendSticker { channel_id, sticker_id } => self.with_token(|token| {
+                self.send(UiCommand::SendSticker { token, channel_id, sticker_id });
+            }),
+            WebMessage::SendGif { channel_id, gif_url } => self.with_token(|token| {
+                self.send(UiCommand::SendGif { token, channel_id, gif_url });
+            }),
             WebMessage::UploadFile { channel_id, caption } => self.with_token(|token| {
                 let picked = rfd::FileDialog::new()
                     .set_title("Escolher arquivo para enviar")
@@ -212,8 +248,8 @@ impl Shell {
                 }
                 self.with_token(|token| self.send(UiCommand::UpdateName { token, name }));
             }
-            WebMessage::FetchProfile { user_id } => self.with_token(|token| {
-                self.send(UiCommand::FetchProfile { token, user_id });
+            WebMessage::FetchProfile { user_id, guild_id } => self.with_token(|token| {
+                self.send(UiCommand::FetchProfile { token, user_id, guild_id });
             }),
             WebMessage::FetchCosmetics { guild_id, user_ids } => self.with_token(|token| {
                 self.send(UiCommand::FetchCosmetics {
@@ -266,6 +302,13 @@ impl Shell {
                 self.emit(json!({ "kind": "deviceSaved", "data": { "kind": kind, "name": name } }));
             }
             WebMessage::OpenLink { url } => open_in_browser(&url),
+            // O Myinstants é público: não precisa do token do bot.
+            WebMessage::LoadSoundboard => self.send(UiCommand::LoadSoundboard),
+            WebMessage::LoadSounds { category } => {
+                self.send(UiCommand::LoadSounds { category });
+            }
+            WebMessage::SearchSounds { query } => self.send(UiCommand::SearchSounds { query }),
+            WebMessage::PlaySound { url, name } => self.send(UiCommand::PlaySound { url, name }),
         }
     }
 }
@@ -497,6 +540,10 @@ mod tests {
             r#"{"type":"openSettings"}"#,
             r#"{"type":"pickDevice","kind":"input","name":null}"#,
             r#"{"type":"pickDevice","kind":"output","name":"Alto-falantes"}"#,
+            r#"{"type":"loadSoundboard"}"#,
+            r#"{"type":"loadSounds","category":"games"}"#,
+            r#"{"type":"searchSounds","query":"risada"}"#,
+            r#"{"type":"playSound","url":"https://www.myinstants.com/media/sounds/a.mp3","name":"Risada"}"#,
             r#"{"type":"openLink","url":"https://exemplo.com"}"#,
         ];
         for sample in samples {
